@@ -4,6 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#f6f5ef">
+  <meta name="author" content="Sairaj Ramil">
   <meta name="description" content="A practical, visual automotive CAN guide for embedded engineers: CAN standards, frames, wiring, AUTOSAR, diagnostics, testing, and bus debugging.">
   <title>CAN Bus Field Guide — Learn the network behind the machine</title>
   <style>
@@ -270,8 +271,16 @@
         </div>
         <section class="chapter" id="basics">
           <div class="chapter-kicker">01 · Start here</div>
-          <h2>CAN, in a nutshell.</h2>
-          <p class="lede">Controller Area Network (CAN) is a robust serial communication system that lets electronic control units (ECUs) exchange short messages without relying on one central computer.</p>
+          <h2>What is CAN?</h2>
+          <p class="lede">CAN stands for <strong>Controller Area Network</strong>. It is a communication protocol that lets electronic control units (ECUs)—small computers such as the engine, brake, and body controllers—share information over a common network instead of needing a separate communication wire for every pair of ECUs.</p>
+          <div class="callout"><span class="symbol">↔</span><div><strong>Think of CAN as shared rules for a shared conversation.</strong> CAN specifies how a message is formatted, how nodes take turns, and how errors are detected. A typical CAN network carries those messages over a two-wire differential bus (CAN_H and CAN_L). The protocol is the rules; the wires are the physical connection.</div></div>
+          <h3>How a message travels</h3>
+          <div class="steps">
+            <article class="step"><h3>An ECU creates a frame</h3><p>The controller packages information—such as vehicle speed—with an identifier. The identifier describes the message and its priority; it is not a destination address.</p></article>
+            <article class="step"><h3>Nodes share the bus</h3><p>Any ready ECU can start when the bus is free. If several start together, bitwise arbitration lets the highest-priority frame continue while the others wait.</p></article>
+            <article class="step"><h3>Receivers check it</h3><p>All connected nodes can observe the frame. Each node filters for messages it needs, checks the frame for errors, and acknowledges a valid frame at the CAN data-link level.</p></article>
+          </div>
+          <div class="plain-note"><strong>Why there is no clock wire:</strong> CAN is asynchronous. Each controller uses the network’s configured bit timing and synchronizes from signal edges on the bus; bit stuffing helps provide transitions for that synchronization. Bit rate and electrical limits must match the project’s network design.</div>
           <div class="card-grid">
             <article class="card"><div class="icon">↔</div><h3>Messages, not addresses</h3><p>A frame carries an identifier describing the message and its priority. Nodes decide which identifiers they want to receive; the identifier is not a destination address.</p></article>
             <article class="card"><div class="icon tint-blue">◎</div><h3>Many peers, one bus</h3><p>Every node can listen, and any node may transmit when the bus is free. If several start together, arbitration settles the order without corrupting the winning frame.</p></article>
@@ -998,7 +1007,7 @@
       </div>
     </div>
   </main>
-  <footer>CAN Bus Field Guide · A practical, visual learning companion</footer>
+  <footer>Created by Sairaj Ramil · CAN Bus Field Guide · A practical, visual learning companion</footer>
   <script>
     const navToggle = document.getElementById("nav-toggle");
     const topLinks = document.getElementById("top-links");
