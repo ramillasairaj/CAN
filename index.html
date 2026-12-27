@@ -1,0 +1,1111 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f6f5ef">
+  <meta name="description" content="A practical, visual automotive CAN guide for embedded engineers: CAN standards, frames, wiring, AUTOSAR, diagnostics, testing, and bus debugging.">
+  <title>CAN Bus Field Guide — Learn the network behind the machine</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --ink: #18251f;
+      --muted: #64716a;
+      --paper: #f6f5ef;
+      --surface: #fffefa;
+      --line: #e4e6db;
+      --green: #c7f36b;
+      --green-dark: #315222;
+      --blue: #dceafa;
+      --blue-dark: #254e76;
+      --orange: #ffb982;
+      --orange-dark: #8a4821;
+      --pink: #f8d7d4;
+      --purple: #e9def8;
+      --shadow: 0 18px 55px rgba(27, 41, 31, .08);
+      --radius: 22px;
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      scroll-behavior: smooth;
+      scroll-padding-top: 96px;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; background: var(--paper); color: var(--ink); line-height: 1.65; }
+    a { color: inherit; }
+    button, input { font: inherit; }
+    button { color: inherit; }
+    .topbar {
+      position: sticky; top: 0; z-index: 10; display: flex; align-items: center;
+      justify-content: space-between; gap: 20px; padding: 13px clamp(18px, 5vw, 76px);
+      border-bottom: 1px solid rgba(24,37,31,.08); background: rgba(246,245,239,.88);
+      backdrop-filter: blur(16px);
+    }
+    .brand { display: flex; align-items: center; gap: 11px; text-decoration: none; font-weight: 850; letter-spacing: -.04em; }
+    .brand-mark { display: grid; width: 34px; height: 34px; place-items: center; border-radius: 11px; background: var(--green); font-size: 13px; }
+    .top-links { display: flex; align-items: center; gap: clamp(12px, 2.2vw, 30px); }
+    .top-links a { color: var(--muted); font-size: 13px; font-weight: 700; text-decoration: none; }
+    .top-links a:hover, .top-links a:focus-visible { color: var(--ink); }
+    .nav-toggle { display: none; border: 0; border-radius: 10px; background: var(--surface); padding: 8px 12px; cursor: pointer; }
+    main { overflow: hidden; }
+    .hero { position: relative; max-width: 1440px; margin: auto; padding: clamp(58px, 10vw, 130px) clamp(20px, 7vw, 100px) 70px; }
+    .hero::before { content: ""; position: absolute; z-index: -1; width: 440px; height: 440px; top: 30px; right: 5%; border-radius: 50%; background: radial-gradient(circle, rgba(199,243,107,.42), rgba(199,243,107,0) 68%); }
+    .eyebrow { display: inline-flex; align-items: center; gap: 9px; color: var(--green-dark); font-size: 12px; font-weight: 850; letter-spacing: .12em; text-transform: uppercase; }
+    .eyebrow::before { content: ""; display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: #85bd32; }
+    h1, h2, h3, p { margin-top: 0; }
+    h1 { max-width: 850px; margin: 18px 0; font-size: clamp(48px, 8.4vw, 112px); line-height: .96; letter-spacing: -.075em; }
+    h1 span { color: #648a31; }
+    .hero-copy { max-width: 650px; color: var(--muted); font-size: clamp(16px, 2vw, 19px); }
+    .hero-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin: 28px 0 50px; }
+    .button { display: inline-flex; align-items: center; justify-content: center; gap: 9px; min-height: 46px; padding: 0 18px; border: 1px solid var(--ink); border-radius: 999px; background: var(--ink); color: white; font-size: 13px; font-weight: 800; text-decoration: none; cursor: pointer; transition: transform .2s, box-shadow .2s; }
+    .button:hover { transform: translateY(-2px); box-shadow: 0 9px 22px rgba(24,37,31,.16); }
+    .button.secondary { border-color: var(--line); background: var(--surface); color: var(--ink); }
+    .metrics { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); max-width: 960px; border: 1px solid var(--line); border-radius: 18px; background: rgba(255,254,250,.8); }
+    .metric { padding: 18px 22px; }
+    .metric + .metric { border-left: 1px solid var(--line); }
+    .metric strong { display: block; font-size: 24px; letter-spacing: -.05em; }
+    .metric small { color: var(--muted); font-size: 11px; font-weight: 750; letter-spacing: .06em; text-transform: uppercase; }
+    .layout { display: grid; grid-template-columns: 230px minmax(0, 850px); gap: clamp(30px, 6vw, 90px); max-width: 1310px; margin: 0 auto; padding: 0 24px 100px; align-items: start; }
+    .sidebar { position: sticky; top: 88px; max-height: calc(100vh - 110px); overflow: auto; padding: 19px 15px 22px; border: 1px solid var(--line); border-radius: 18px; background: var(--surface); }
+    .contents-toggle { display: none; }
+    .sidebar-label { margin: 0 0 10px 9px; color: var(--muted); font-size: 10px; font-weight: 850; letter-spacing: .14em; text-transform: uppercase; }
+    .sidebar a { display: block; margin: 2px 0; padding: 8px 10px; border-radius: 9px; color: #69746e; font-size: 12px; font-weight: 700; text-decoration: none; }
+    .sidebar a[hidden] { display: none; }
+    .sidebar a:hover, .sidebar a.active { background: #eff7df; color: var(--green-dark); }
+    .sidebar .utility { margin-top: 14px; padding-top: 13px; border-top: 1px solid var(--line); }
+    .search-wrap { margin: 0 0 15px; }
+    .search-wrap input { width: 100%; padding: 10px 12px; border: 1px solid var(--line); border-radius: 10px; outline: none; background: #fbfbf7; font-size: 12px; }
+    .search-wrap input:focus { border-color: #83ad4a; box-shadow: 0 0 0 3px rgba(131,173,74,.15); }
+    .search-empty { margin: 10px; color: var(--muted); font-size: 12px; }
+    .content { min-width: 0; }
+    .content.focus-mode .chapter:not(.is-active) { display: none; }
+    .topic-toolbar { position: sticky; top: 76px; z-index: 5; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; margin: 0 0 24px; padding: 11px 13px; border: 1px solid var(--line); border-radius: 14px; background: rgba(255,254,250,.96); box-shadow: 0 6px 20px rgba(27,41,31,.06); }
+    .topic-status { min-width: 135px; }
+    .topic-status span { display: block; color: var(--muted); font-size: 10px; font-weight: 850; letter-spacing: .1em; text-transform: uppercase; }
+    .topic-status strong { display: block; font-size: 13px; }
+    .topic-actions { display: flex; flex-wrap: wrap; gap: 7px; }
+    .topic-actions button { min-height: 34px; padding: 0 11px; border: 1px solid var(--line); border-radius: 999px; background: var(--surface); font-size: 11px; font-weight: 800; cursor: pointer; }
+    .topic-actions button:hover:not(:disabled) { border-color: #9fbe75; background: #f2f8e7; }
+    .topic-actions button:disabled { cursor: default; opacity: .45; }
+    .chapter { padding: 0 0 72px; margin: 0 0 62px; border-bottom: 1px solid var(--line); scroll-margin-top: 105px; }
+    .chapter:last-child { border: 0; }
+    .chapter-kicker { margin-bottom: 8px; color: #648a31; font-size: 11px; font-weight: 850; letter-spacing: .14em; text-transform: uppercase; }
+    h2 { margin-bottom: 16px; font-size: clamp(32px, 5vw, 49px); line-height: 1.06; letter-spacing: -.065em; }
+    h3 { margin-bottom: 8px; font-size: 18px; line-height: 1.2; letter-spacing: -.035em; }
+    .lede { max-width: 720px; color: var(--muted); font-size: 17px; }
+    .card-grid { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 14px; margin: 26px 0; }
+    .card { padding: 22px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); }
+    .card p:last-child { margin-bottom: 0; }
+    .card p, .card li { color: var(--muted); font-size: 14px; }
+    .card .icon { display: grid; width: 38px; height: 38px; margin-bottom: 15px; place-items: center; border-radius: 12px; background: var(--green); font-size: 18px; }
+    .tint-blue { background: var(--blue); }
+    .tint-orange { background: #ffe4cf; }
+    .tint-pink { background: var(--pink); }
+    .tint-purple { background: var(--purple); }
+    .callout { display: flex; gap: 13px; margin: 20px 0; padding: 17px 19px; border: 1px solid #dce9be; border-radius: 15px; background: #f0f8df; color: #425b2c; font-size: 13px; }
+    .callout strong { color: #29431c; }
+    .callout.warning { border-color: #f0d1b8; background: #fff3e9; color: #754624; }
+    .callout .symbol { font-size: 19px; line-height: 1.3; }
+    .plain-note { margin: 20px 0; padding: 17px 19px; border-left: 4px solid #8bb849; border-radius: 0 14px 14px 0; background: #eff6e4; color: #485a3e; font-size: 13px; }
+    .plain-note strong { color: #29431c; }
+    .diagram { margin: 26px 0; padding: clamp(14px, 3vw, 26px); overflow: hidden; border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); }
+    .diagram-title { display: flex; justify-content: space-between; gap: 12px; margin: 0 0 13px; color: var(--muted); font-size: 11px; font-weight: 850; letter-spacing: .1em; text-transform: uppercase; }
+    svg { display: block; max-width: 100%; height: auto; }
+    .diagram svg text { font-family: inherit; fill: var(--ink); }
+    .diagram svg text.inverse { fill: #fffefa; }
+    .diagram figcaption { margin-top: 12px; color: var(--muted); font-size: 12px; }
+    .vehicle-map-hint { display: none; }
+    .developer-flow-hint { display: none; }
+    .example-copy { margin: 0; color: var(--muted); font-size: 13px; }
+    .tag-row { display: flex; flex-wrap: wrap; gap: 8px; margin: 15px 0; }
+    .tag { display: inline-flex; padding: 5px 10px; border: 1px solid var(--line); border-radius: 999px; background: #fbfbf7; color: #526057; font-size: 11px; font-weight: 750; }
+    .table-wrap { overflow-x: auto; margin: 22px 0; border: 1px solid var(--line); border-radius: 16px; background: var(--surface); }
+    table { width: 100%; border-collapse: collapse; min-width: 520px; font-size: 13px; }
+    th, td { padding: 13px 15px; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; }
+    th { background: #f3f5ed; color: #516057; font-size: 10px; letter-spacing: .09em; text-transform: uppercase; }
+    tr:last-child td { border-bottom: 0; }
+    td { color: var(--muted); }
+    td strong { color: var(--ink); }
+    .bit-strip { display: flex; flex-wrap: wrap; gap: 5px; margin: 14px 0; }
+    .bit { min-width: 27px; padding: 5px 7px; border-radius: 7px; background: #e8efe2; color: #405b32; font-family: ui-monospace, SFMono-Regular, Consolas, monospace; font-size: 12px; text-align: center; }
+    .bit.dom { background: var(--green); color: #203519; }
+    .bit.rec { background: var(--blue); color: var(--blue-dark); }
+    .steps { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 12px; counter-reset: step; margin: 22px 0; }
+    .step { position: relative; padding: 18px; border: 1px solid var(--line); border-radius: 16px; background: var(--surface); counter-increment: step; }
+    .step::before { content: "0" counter(step); display: block; margin-bottom: 16px; color: #729b3c; font-size: 11px; font-weight: 900; letter-spacing: .1em; }
+    .step p { margin-bottom: 0; color: var(--muted); font-size: 12px; }
+    .compare { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin: 22px 0; }
+    .compare article { padding: 22px; border: 1px solid var(--line); border-radius: 18px; background: var(--surface); }
+    .compare .classic { border-top: 4px solid #85b4e2; }
+    .compare .fd { border-top: 4px solid #a4d747; }
+    .compare ul { margin: 11px 0 0; padding-left: 18px; color: var(--muted); font-size: 13px; }
+    .faq details { padding: 15px 0; border-bottom: 1px solid var(--line); }
+    .faq details:first-of-type { border-top: 1px solid var(--line); }
+    .faq summary { cursor: pointer; font-size: 14px; font-weight: 800; list-style-position: outside; }
+    .faq details p { margin: 10px 0 0; color: var(--muted); font-size: 13px; }
+    .interview-group { margin: 12px 0; padding: 0 16px; border: 1px solid var(--line); border-radius: 14px; background: var(--surface); }
+    .interview-group > summary { padding: 13px 0; cursor: pointer; color: var(--ink); font-size: 14px; font-weight: 850; }
+    .interview-group[open] > summary { border-bottom: 1px solid var(--line); }
+    .interview-group > .faq { margin-bottom: 4px; }
+    .interview-list details { padding-left: 2px; }
+    .interview-list summary { display: flex; gap: 10px; list-style: none; }
+    .interview-list summary::-webkit-details-marker { display: none; }
+    .q-number { flex: 0 0 38px; color: #648a31; font-family: ui-monospace, SFMono-Regular, Consolas, monospace; font-size: 12px; font-weight: 900; }
+    .interview-list details p { padding-left: 48px; }
+    .quick-sheet { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 10px; margin: 20px 0; }
+    .quick-sheet div { padding: 14px 15px; border-radius: 12px; background: var(--surface); }
+    .quick-sheet b { display: block; margin-bottom: 4px; font-size: 12px; }
+    .quick-sheet span { color: var(--muted); font-size: 12px; }
+    footer { padding: 26px 20px; border-top: 1px solid var(--line); color: var(--muted); font-size: 12px; text-align: center; }
+    @media (max-width: 850px) {
+      .top-links { display: none; position: absolute; top: 60px; left: 12px; right: 12px; padding: 14px; border: 1px solid var(--line); border-radius: 14px; background: var(--surface); box-shadow: var(--shadow); }
+      .top-links.open { display: grid; grid-template-columns: repeat(2, 1fr); }
+      .nav-toggle { display: block; }
+      .layout { grid-template-columns: minmax(0,1fr); padding: 0 20px 70px; }
+      .sidebar { position: fixed; z-index: 20; top: 70px; right: 14px; bottom: auto; left: 14px; max-height: 72vh; padding: 0; overflow: visible; border: 0; background: transparent; }
+      .contents-toggle { display: inline-flex; align-items: center; justify-content: center; min-height: 46px; padding: 0 18px; border: 1px solid var(--ink); border-radius: 999px; background: var(--ink); color: white; box-shadow: var(--shadow); font-size: 13px; font-weight: 850; cursor: pointer; }
+      .sidebar:not(.open) > .search-wrap,
+      .sidebar:not(.open) > .sidebar-label,
+      .sidebar:not(.open) > #chapter-nav,
+      .sidebar:not(.open) > .utility { display: none; }
+      .sidebar.open { padding: 16px; overflow: auto; border: 1px solid var(--line); border-radius: 18px; background: var(--surface); box-shadow: var(--shadow); }
+      .sidebar.open .contents-toggle { margin-bottom: 13px; }
+      .sidebar nav { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); }
+      .sidebar.open nav { max-height: 60vh; overflow-y: auto; }
+      .sidebar.open nav a { padding: 6px 7px; font-size: 11px; line-height: 1.3; }
+      .sidebar .utility { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 10px; }
+      .sidebar .utility .sidebar-label { display: none; }
+      .topic-toolbar { top: 124px; }
+      .topic-status { flex: 1 1 100%; }
+    }
+    @media (max-width: 580px) {
+      .hero { padding-top: 65px; }
+      .metrics { grid-template-columns: repeat(2,1fr); }
+      .metric:nth-child(3) { border-left: 0; border-top: 1px solid var(--line); }
+      .metric:nth-child(4) { border-top: 1px solid var(--line); }
+      .card-grid, .compare, .steps, .quick-sheet { grid-template-columns: 1fr; }
+      .sidebar nav { grid-template-columns: 1fr 1fr; }
+      .chapter { padding-bottom: 48px; margin-bottom: 44px; }
+      .diagram.vehicle-map { overflow-x: auto; }
+      .diagram.vehicle-map svg { width: 760px; max-width: none; }
+      .vehicle-map-hint { display: inline; }
+      .diagram.developer-flow { overflow-x: auto; }
+      .diagram.developer-flow svg { width: 760px; max-width: none; }
+      .developer-flow-hint { display: inline; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { scroll-behavior: auto !important; transition: none !important; }
+    }
+    @media print {
+      .topbar, .sidebar, .hero-actions, .search-wrap, footer { display: none !important; }
+      body { background: white; }
+      .hero { padding: 20px; }
+      .layout { display: block; padding: 0 20px; }
+      .chapter { break-inside: avoid; }
+      .card, .diagram, .table-wrap { box-shadow: none; }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="#top" aria-label="CAN Bus Field Guide home">
+      <span class="brand-mark">CAN</span><span>FIELD GUIDE</span>
+    </a>
+    <nav class="top-links" id="top-links" aria-label="Main navigation">
+      <a href="#basics">Fundamentals</a><a href="#frames">Frames</a><a href="#errors">Errors</a><a href="#can-fd">CAN types</a><a href="#data-tools">Tools</a><a href="#interview">Interview prep</a>
+    </nav>
+    <button class="nav-toggle" id="nav-toggle" aria-expanded="false" aria-controls="top-links">Menu</button>
+  </header>
+  <main id="top">
+    <section class="hero">
+      <div class="eyebrow">A visual guide to in-vehicle networks</div>
+      <h1>Meet the bus<br>that keeps <span>things talking.</span></h1>
+      <p class="hero-copy">Learn Controller Area Network one idea at a time. Simple explanations, real vehicle examples, and diagrams show how ECUs share messages, decide who speaks, and handle communication problems.</p>
+      <div class="hero-actions">
+        <a class="button" href="#basics">Start learning <span aria-hidden="true">→</span></a>
+        <button class="button secondary" onclick="window.print()">Print this guide</button>
+      </div>
+      <div class="metrics" aria-label="CAN quick facts">
+        <div class="metric"><strong>2 wires</strong><small>Differential bus</small></div>
+        <div class="metric"><strong>Multi-master</strong><small>Any node may start</small></div>
+        <div class="metric"><strong>8 bytes</strong><small>Classic CAN payload</small></div>
+        <div class="metric"><strong>29-bit ID</strong><small>Extended identifier</small></div>
+      </div>
+    </section>
+
+    <div class="layout">
+      <aside class="sidebar" aria-label="Guide contents">
+        <button class="contents-toggle" id="contents-toggle" aria-expanded="false" aria-controls="chapter-nav">Topics ☰</button>
+        <div class="search-wrap"><label class="sidebar-label" for="section-search">Find a topic</label><input id="section-search" type="search" placeholder="Filter topics..." aria-label="Filter topics"></div>
+        <p class="sidebar-label">On this page</p>
+        <nav id="chapter-nav">
+          <a href="#basics">01 · CAN in a nutshell</a>
+          <a href="#network">02 · Nodes &amp; topology</a>
+          <a href="#physical">03 · The physical layer</a>
+          <a href="#timing">04 · Bits &amp; timing</a>
+          <a href="#arbitration">05 · Arbitration</a>
+          <a href="#frames">06 · Frame anatomy</a>
+          <a href="#traffic">07 · Filtering &amp; transfer</a>
+          <a href="#errors">08 · Errors &amp; recovery</a>
+          <a href="#can-fd">09 · CAN types &amp; standards</a>
+          <a href="#protocols">10 · Protocols &amp; diagnostics</a>
+          <a href="#developer">11 · Embedded developer guide</a>
+          <a href="#data-tools">12 · Getting CAN data &amp; tools</a>
+          <a href="#practice">13 · Examples &amp; FAQs</a>
+          <a href="#revision">14 · Quick revision</a>
+          <a href="#interview">15 · 80 interview questions</a>
+        </nav>
+        <p class="search-empty" id="topic-search-empty" hidden>No matching topics found.</p>
+        <div class="utility">
+          <p class="sidebar-label">Learning progress</p>
+          <span id="progress-label" class="tag">0% explored</span>
+        </div>
+      </aside>
+
+      <div class="content" id="guide-content">
+        <div class="topic-toolbar" id="topic-toolbar" aria-label="Topic navigation">
+          <div class="topic-status"><span id="topic-position">Topic 1 of 15</span><strong id="topic-title">CAN, in a nutshell.</strong></div>
+          <div class="topic-actions">
+            <button type="button" id="previous-topic">← Previous</button>
+            <button type="button" id="next-topic">Next →</button>
+          </div>
+        </div>
+        <section class="chapter" id="basics">
+          <div class="chapter-kicker">01 · Start here</div>
+          <h2>CAN, in a nutshell.</h2>
+          <p class="lede">Controller Area Network (CAN) is a robust serial communication system that lets electronic control units (ECUs) exchange short messages without relying on one central computer.</p>
+          <div class="card-grid">
+            <article class="card"><div class="icon">↔</div><h3>Messages, not addresses</h3><p>A frame carries an identifier describing the message and its priority. Nodes decide which identifiers they want to receive; the identifier is not a destination address.</p></article>
+            <article class="card"><div class="icon tint-blue">◎</div><h3>Many peers, one bus</h3><p>Every node can listen, and any node may transmit when the bus is free. If several start together, arbitration settles the order without corrupting the winning frame.</p></article>
+            <article class="card"><div class="icon tint-orange">⌁</div><h3>Built for noisy places</h3><p>Differential signaling, message checks, acknowledgments, and fault confinement help CAN work reliably around electrical noise.</p></article>
+            <article class="card"><div class="icon tint-purple">▤</div><h3>A standard with a history</h3><p>Developed by Bosch in the 1980s and standardized in the ISO 11898 family, CAN became a foundation for automotive and industrial control.</p></article>
+          </div>
+          <div class="callout"><span class="symbol">✦</span><div><strong>Keep this mental model:</strong> every node sees the same bus traffic; message IDs determine priority and help each receiver filter what matters.</div></div>
+          <div class="plain-note"><strong>In simple words:</strong> CAN is a shared conversation line for small computers (ECUs). A message says what information it carries, like “vehicle speed,” rather than naming one receiver. Any ECU that needs that information can listen.</div>
+        </section>
+
+        <section class="chapter" id="network">
+          <div class="chapter-kicker">02 · The network</div>
+          <h2>Nodes share a backbone.</h2>
+          <p class="lede">A CAN network is usually a linear trunk with short stubs. Each ECU has a controller and a transceiver: one handles protocol logic, the other converts logic levels to bus signals.</p>
+          <h3>A vehicle has several networks</h3>
+          <p>Think of a car as many small communication neighborhoods. Engine and transmission ECUs may share one CAN bus; doors and climate controls may use another. A gateway passes selected information between networks. They are not all one giant CAN wire.</p>
+          <figure class="diagram vehicle-map">
+            <div class="diagram-title"><span>How networks can be arranged in a vehicle</span><span>Conceptual example</span></div>
+            <svg viewBox="0 0 820 388" role="img" aria-label="OBD diagnostic connector links to a vehicle gateway. The gateway connects separately to powertrain CAN, body CAN, safety CAN, LIN, FlexRay, and Ethernet or MOST networks with their own ECUs.">
+              <rect x="44" y="16" width="148" height="42" rx="12" fill="#fffefa" stroke="#e4e6db" stroke-width="2"/>
+              <text x="118" y="34" text-anchor="middle" font-size="11" font-weight="850">OBD-II</text><text x="118" y="49" text-anchor="middle" font-size="9">diagnostic connector</text>
+              <path d="M118 58v32" stroke="#879488" stroke-width="2" stroke-dasharray="4 4"/>
+              <rect x="34" y="91" width="204" height="211" rx="18" fill="#18251f"/>
+              <text class="inverse" x="136" y="123" text-anchor="middle" font-size="15" font-weight="850">VEHICLE GATEWAY</text>
+              <text class="inverse" x="136" y="149" text-anchor="middle" font-size="10">routes selected messages</text>
+              <text class="inverse" x="136" y="166" text-anchor="middle" font-size="10">between separate networks</text>
+              <rect x="61" y="187" width="150" height="28" rx="8" fill="#34443a"/>
+              <text x="136" y="205" text-anchor="middle" font-size="10" fill="#fffefa">checks · filters · forwards</text>
+              <text class="inverse" x="136" y="244" text-anchor="middle" font-size="9">A gateway is a router, not</text>
+              <text class="inverse" x="136" y="258" text-anchor="middle" font-size="9">a message source for every bus.</text>
+              <g font-size="9" font-weight="800">
+                <text x="272" y="72" fill="#8a4821">POWERTRAIN CAN</text>
+                <text x="272" y="126" fill="#254e76">BODY / COMFORT CAN</text>
+                <text x="272" y="180" fill="#aa4e41">SAFETY CAN</text>
+                <text x="272" y="234" fill="#54812a">LIN · LOCAL DEVICES</text>
+                <text x="272" y="288" fill="#66508b">FLEXRAY</text>
+                <text x="272" y="342" fill="#347f8b">ETHERNET / MOST</text>
+              </g>
+              <g stroke-width="4" fill="none">
+                <path d="M238 78h45M238 132h45M238 186h45M238 240h45M238 294h45M238 348h45" stroke="#879488" stroke-width="2"/>
+                <path d="M283 78h499" stroke="#e89b64"/><path d="M283 132h499" stroke="#76a4d3"/>
+                <path d="M283 186h499" stroke="#df8479"/><path d="M283 240h499" stroke="#91bd61"/>
+                <path d="M283 294h499" stroke="#a08ac5"/><path d="M283 348h499" stroke="#67b5c0"/>
+              </g>
+              <g stroke="#9ba99c" stroke-width="1.5">
+                <path d="M420 78v12M552 78v12M684 78v12M420 132v12M552 132v12M684 132v12"/>
+                <path d="M420 186v12M552 186v12M684 186v12M420 240v12M552 240v12M684 240v12"/>
+                <path d="M420 294v12M552 294v12M684 294v12M420 348v12M552 348v12M684 348v12"/>
+              </g>
+              <g font-size="8" font-weight="750" text-anchor="middle">
+                <rect x="378" y="90" width="84" height="23" rx="7" fill="#fff1e7"/><text x="420" y="105">Engine ECU</text>
+                <rect x="510" y="90" width="84" height="23" rx="7" fill="#fff1e7"/><text x="552" y="105">Transmission</text>
+                <rect x="642" y="90" width="84" height="23" rx="7" fill="#fff1e7"/><text x="684" y="105">Power control</text>
+                <rect x="378" y="144" width="84" height="23" rx="7" fill="#eaf3fc"/><text x="420" y="159">Door control</text>
+                <rect x="510" y="144" width="84" height="23" rx="7" fill="#eaf3fc"/><text x="552" y="159">Climate</text>
+                <rect x="642" y="144" width="84" height="23" rx="7" fill="#eaf3fc"/><text x="684" y="159">Lighting</text>
+                <rect x="378" y="198" width="84" height="23" rx="7" fill="#fcecea"/><text x="420" y="213">ABS</text>
+                <rect x="510" y="198" width="84" height="23" rx="7" fill="#fcecea"/><text x="552" y="213">Airbag / SRS</text>
+                <rect x="642" y="198" width="84" height="23" rx="7" fill="#fcecea"/><text x="684" y="213">Brake assist</text>
+                <rect x="378" y="252" width="84" height="23" rx="7" fill="#eff7e8"/><text x="420" y="267">Switches</text>
+                <rect x="510" y="252" width="84" height="23" rx="7" fill="#eff7e8"/><text x="552" y="267">Window motor</text>
+                <rect x="642" y="252" width="84" height="23" rx="7" fill="#eff7e8"/><text x="684" y="267">Mirror</text>
+                <rect x="378" y="306" width="84" height="23" rx="7" fill="#f2eef8"/><text x="420" y="321">Chassis</text>
+                <rect x="510" y="306" width="84" height="23" rx="7" fill="#f2eef8"/><text x="552" y="321">Steering</text>
+                <rect x="642" y="306" width="84" height="23" rx="7" fill="#f2eef8"/><text x="684" y="321">Control</text>
+                <rect x="378" y="360" width="84" height="23" rx="7" fill="#e9f5f6"/><text x="420" y="375">Infotainment</text>
+                <rect x="510" y="360" width="84" height="23" rx="7" fill="#e9f5f6"/><text x="552" y="375">Navigation</text>
+                <rect x="642" y="360" width="84" height="23" rx="7" fill="#e9f5f6"/><text x="684" y="375">Displays</text>
+              </g>
+            </svg>
+            <figcaption>Example only: actual vehicles combine networks differently. OBD-II is a diagnostic access point; a gateway can connect it to selected vehicle networks. <span class="vehicle-map-hint">Scroll sideways to inspect the full map.</span></figcaption>
+          </figure>
+          <div class="card-grid">
+            <article class="card"><h3>CAN · control messages</h3><p>Common for powertrain, body, and safety messages. A vehicle can have multiple CAN buses with different speeds and purposes.</p></article>
+            <article class="card"><h3>Other networks have other jobs</h3><p>LIN often links simple local devices; automotive Ethernet carries high data rates; FlexRay was designed for synchronized control; MOST was used for multimedia. These are not names for types of CAN.</p></article>
+          </div>
+          <div class="plain-note"><strong>Imagine neighborhoods:</strong> each bus is a street where nearby ECUs communicate. The gateway is an intersection that passes permitted information between streets. A message does not automatically reach every network.</div>
+          <figure class="diagram">
+            <div class="diagram-title"><span>A typical high-speed CAN bus</span><span>Conceptual layout</span></div>
+            <svg viewBox="0 0 760 235" role="img" aria-label="Four ECUs connected by short drops to a two-wire CAN trunk with 120 ohm termination at each end">
+              <line x1="80" y1="102" x2="680" y2="102" stroke="#487fb0" stroke-width="5" stroke-linecap="round"/>
+              <line x1="80" y1="119" x2="680" y2="119" stroke="#86b84c" stroke-width="5" stroke-linecap="round"/>
+              <text x="375" y="86" text-anchor="middle" font-size="13" font-weight="800">CAN_H</text>
+              <text x="375" y="145" text-anchor="middle" font-size="13" font-weight="800">CAN_L</text>
+              <g fill="#fffefa" stroke="#dfe4d7" stroke-width="2">
+                <rect x="133" y="20" width="110" height="52" rx="13"/><rect x="287" y="158" width="110" height="52" rx="13"/>
+                <rect x="441" y="20" width="110" height="52" rx="13"/><rect x="595" y="158" width="110" height="52" rx="13"/>
+              </g>
+              <g stroke="#9ba99c" stroke-width="2" stroke-dasharray="4 4">
+                <line x1="188" y1="72" x2="188" y2="102"/><line x1="342" y1="119" x2="342" y2="158"/>
+                <line x1="496" y1="72" x2="496" y2="102"/><line x1="650" y1="119" x2="650" y2="158"/>
+              </g>
+              <g font-size="12" font-weight="800" text-anchor="middle">
+                <text x="188" y="42">ECU 01</text><text x="342" y="180">ECU 02</text><text x="496" y="42">ECU 03</text><text x="650" y="180">ECU 04</text>
+              </g>
+              <g stroke="#18251f" stroke-width="3">
+                <line x1="79" y1="93" x2="79" y2="128"/><line x1="681" y1="93" x2="681" y2="128"/>
+                <line x1="69" y1="101" x2="89" y2="120"/><line x1="89" y1="101" x2="69" y2="120"/>
+                <line x1="671" y1="101" x2="691" y2="120"/><line x1="691" y1="101" x2="671" y2="120"/>
+              </g>
+              <text x="80" y="220" text-anchor="middle" font-size="11" fill="#64716a">120 Ω</text>
+              <text x="680" y="220" text-anchor="middle" font-size="11" fill="#64716a">120 Ω</text>
+            </svg>
+            <figcaption>Use one 120 Ω termination at each physical end of a conventional high-speed CAN trunk. Keep stubs short, especially as bit rate rises.</figcaption>
+          </figure>
+          <div class="card-grid">
+            <article class="card"><h3>Bus topology</h3><p>A shared trunk minimizes wiring and keeps propagation paths predictable. Star and hybrid layouts may be used only when the transceiver/network design supports them; avoid arbitrary branches.</p></article>
+            <article class="card"><h3>What determines node count?</h3><p>There is no universal “8–10 nodes” limit. Practical node count depends on transceiver electrical loading, cable, bit rate, and system design.</p></article>
+          </div>
+          <div class="callout warning"><span class="symbol">!</span><div><strong>Quick termination check:</strong> with power off, about 60 Ω measured across CAN_H and CAN_L often indicates two parallel 120 Ω terminators. It is a useful check, not a complete network diagnosis.</div></div>
+          <div class="plain-note"><strong>In simple words:</strong> the ECU is the device, the CAN controller is its message-handling logic, and the transceiver is the electrical interface to CAN_H/CAN_L. The two 120 Ω end resistors calm signal reflections; they are not connected at every ECU.</div>
+        </section>
+
+        <section class="chapter" id="physical">
+          <div class="chapter-kicker">03 · Signals &amp; layers</div>
+          <h2>Two wires. One difference.</h2>
+          <p class="lede">High-speed CAN sends information as the voltage difference between CAN_H and CAN_L. The receiver pays attention to their relationship, which helps reject common electrical noise.</p>
+          <figure class="diagram">
+            <div class="diagram-title"><span>What the transceiver puts on the wire</span><span>Illustrative voltages</span></div>
+            <svg viewBox="0 0 760 252" role="img" aria-label="Recessive CAN bus shows CAN High and CAN Low near 2.5 volts. Dominant state shows CAN High rising and CAN Low falling.">
+              <line x1="105" y1="50" x2="720" y2="50" stroke="#e6e8df"/><line x1="105" y1="112" x2="720" y2="112" stroke="#e6e8df"/>
+              <line x1="105" y1="176" x2="720" y2="176" stroke="#e6e8df"/><line x1="105" y1="228" x2="720" y2="228" stroke="#e6e8df"/>
+              <text x="22" y="55" font-size="12">3.5 V</text><text x="22" y="117" font-size="12">2.5 V</text><text x="22" y="181" font-size="12">1.5 V</text><text x="22" y="233" font-size="12">0 V</text>
+              <path d="M105 112 H300 V62 H498 V112 H720" fill="none" stroke="#487fb0" stroke-width="4" stroke-linejoin="round"/>
+              <path d="M105 112 H300 V162 H498 V112 H720" fill="none" stroke="#86b84c" stroke-width="4" stroke-linejoin="round"/>
+              <text x="132" y="97" font-size="12" font-weight="800" fill="#254e76">Recessive · 1</text>
+              <text x="355" y="43" font-size="12" font-weight="800" fill="#254e76">Dominant · 0</text>
+              <text x="565" y="97" font-size="12" font-weight="800">Recessive · 1</text>
+              <text x="614" y="198" font-size="11" fill="#64716a">Time →</text>
+            </svg>
+            <figcaption>Typical high-speed CAN levels are commonly described as recessive near 2.5 V on both wires, and dominant with CAN_H rising and CAN_L falling. Exact limits depend on the transceiver and standard.</figcaption>
+          </figure>
+          <div class="table-wrap"><table>
+            <thead><tr><th>Signal state</th><th>Bus logic</th><th>Typical differential</th><th>What it means</th></tr></thead>
+            <tbody>
+              <tr><td><strong>Dominant</strong></td><td>0</td><td>CAN_H − CAN_L is positive (often around 2 V)</td><td>Overrides recessive; used for a logical zero.</td></tr>
+              <tr><td><strong>Recessive</strong></td><td>1</td><td>Difference is near 0 V</td><td>Bus idle state; a dominant bit can override it.</td></tr>
+            </tbody>
+          </table></div>
+          <div class="card-grid">
+            <article class="card"><h3>Inside one ECU</h3><p>The application decides what information to send. The CAN controller builds and checks frames. The transceiver turns controller bits into electrical bus signals and converts received signals back into bits.</p></article>
+            <article class="card"><h3>Where CAN fits</h3><p>CAN covers the physical signaling and data-link rules. Higher-level software defines what a message means and what a device should do with it; CAN itself is not all seven OSI layers.</p></article>
+          </div>
+          <div class="tag-row"><span class="tag">Physical layer · signaling &amp; medium</span><span class="tag">Data link · framing, arbitration, errors</span><span class="tag">Application · diagnostics &amp; device behavior</span></div>
+          <div class="plain-note"><strong>Easy picture:</strong> the controller speaks CAN’s grammar; the transceiver speaks electricity. A differential receiver compares the two wires, so some noise that affects both wires similarly is less likely to change the decoded bit.</div>
+        </section>
+
+        <section class="chapter" id="timing">
+          <div class="chapter-kicker">04 · Bit timing</div>
+          <h2>Clock recovery, one bit at a time.</h2>
+          <p class="lede">CAN is asynchronous: there is no separate clock wire. Each node configures bit timing, then synchronizes to edges it observes on the bus.</p>
+          <div class="card-grid">
+            <article class="card"><div class="icon tint-blue">⌁</div><h3>NRZ encoding</h3><p>Each bit is represented by a bus state that remains steady for its bit time. Long runs without edges make synchronization harder, so CAN uses bit stuffing.</p></article>
+            <article class="card"><div class="icon tint-orange">⏱</div><h3>Time quanta</h3><p>A bit time is divided into configured time quanta (TQ), grouped into synchronization, propagation, and phase segments. Sample point and oscillator tolerance matter.</p></article>
+          </div>
+          <figure class="diagram">
+            <div class="diagram-title"><span>Bit stuffing, simplified</span><span>Illustrative sequence</span></div>
+            <div class="bit-strip" aria-label="Five dominant bits followed by an inserted recessive stuff bit">
+              <span class="bit dom">0</span><span class="bit dom">0</span><span class="bit dom">0</span><span class="bit dom">0</span><span class="bit dom">0</span><span class="bit rec">1*</span><span class="bit">0</span><span class="bit">1</span>
+            </div>
+            <figcaption>After five consecutive bits of the same polarity in the stuffed region, the transmitter inserts a bit of the opposite polarity. Receivers remove it. A missing or unexpected stuff bit can trigger a stuff error. Delimiters and EOF are outside the stuffed region.</figcaption>
+          </figure>
+          <div class="steps">
+            <article class="step"><h3>Hard sync</h3><p>At the start-of-frame edge, the bit-timing logic synchronizes to the new frame.</p></article>
+            <article class="step"><h3>Resynchronization</h3><p>During a frame, observed edges can adjust the phase within the configured synchronization-jump limit.</p></article>
+            <article class="step"><h3>Sample point</h3><p>Each receiver samples the bus at its configured point in the bit time to decide dominant or recessive.</p></article>
+          </div>
+          <div class="callout"><span class="symbol">↗</span><div><strong>Rate vocabulary:</strong> bit rate is bits per second. “Baud” technically counts symbols per second; CAN’s NRZ signaling commonly carries one bit per symbol, but bit rate is the clearer term.</div></div>
+          <div class="callout"><span class="symbol">⏱</span><div><strong>Quick bit-time example:</strong> at 500 kbit/s, one nominal bit takes 1 ÷ 500,000 seconds = 2 microseconds. The actual network bit rate and sample point must come from the vehicle/project configuration.</div></div>
+          <div class="plain-note"><strong>Easy picture:</strong> bit timing is like agreeing how long each beat lasts and exactly when to listen. Stuff bits create useful transitions so receivers can keep their timing aligned during long runs of identical data bits.</div>
+        </section>
+
+        <section class="chapter" id="arbitration">
+          <div class="chapter-kicker">05 · Who speaks first?</div>
+          <h2>Priority without a collision.</h2>
+          <p class="lede">When the bus is idle, multiple nodes may begin together. They transmit the identifier bit by bit while monitoring the bus. A node that sends recessive 1 but sees dominant 0 withdraws; the winning frame continues unchanged.</p>
+          <figure class="diagram">
+            <div class="diagram-title"><span>Lower numeric ID wins</span><span>Wired-AND behavior</span></div>
+            <svg viewBox="0 0 760 270" role="img" aria-label="Two nodes arbitrate with identifiers 0x080 and 0x0A0. The first difference is bit 5: node A sends dominant zero and wins over node B's recessive one.">
+              <text x="26" y="46" font-size="13" font-weight="800">Node A · ID 0x080</text>
+              <text x="26" y="94" font-size="13" font-weight="800">Node B · ID 0x0A0</text>
+              <text x="26" y="152" font-size="13" font-weight="800">Bus result</text>
+              <g font-family="monospace" font-size="13" text-anchor="middle">
+                <g transform="translate(205 22)">
+                  <rect width="47" height="39" rx="7" fill="#c7f36b"/><rect x="51" width="47" height="39" rx="7" fill="#c7f36b"/><rect x="102" width="47" height="39" rx="7" fill="#c7f36b"/><rect x="153" width="47" height="39" rx="7" fill="#dceafa"/><rect x="204" width="47" height="39" rx="7" fill="#c7f36b"/><rect x="255" width="47" height="39" rx="7" fill="#c7f36b"/><rect x="306" width="47" height="39" rx="7" fill="#c7f36b"/><rect x="357" width="47" height="39" rx="7" fill="#c7f36b"/>
+                  <text x="23" y="25">0</text><text x="74" y="25">0</text><text x="125" y="25">0</text><text x="176" y="25">1</text><text x="227" y="25">0</text><text x="278" y="25">0</text><text x="329" y="25">0</text><text x="380" y="25">0</text>
+                </g>
+                <g transform="translate(205 70)">
+                  <rect width="47" height="39" rx="7" fill="#c7f36b"/><rect x="51" width="47" height="39" rx="7" fill="#c7f36b"/><rect x="102" width="47" height="39" rx="7" fill="#c7f36b"/><rect x="153" width="47" height="39" rx="7" fill="#dceafa"/><rect x="204" width="47" height="39" rx="7" fill="#c7f36b"/><rect x="255" width="47" height="39" rx="7" fill="#dceafa"/><rect x="306" width="47" height="39" rx="7" fill="#c7f36b"/><rect x="357" width="47" height="39" rx="7" fill="#c7f36b"/>
+                  <text x="23" y="25">0</text><text x="74" y="25">0</text><text x="125" y="25">0</text><text x="176" y="25">1</text><text x="227" y="25">0</text><text x="278" y="25">1</text><text x="329" y="25">0</text><text x="380" y="25">0</text>
+                </g>
+                <g transform="translate(205 128)">
+                  <rect width="47" height="39" rx="7" fill="#c7f36b"/><rect x="51" width="47" height="39" rx="7" fill="#c7f36b"/><rect x="102" width="47" height="39" rx="7" fill="#c7f36b"/><rect x="153" width="47" height="39" rx="7" fill="#dceafa"/><rect x="204" width="47" height="39" rx="7" fill="#c7f36b"/><rect x="255" width="47" height="39" rx="7" fill="#c7f36b"/><rect x="306" width="47" height="39" rx="7" fill="#c7f36b"/><rect x="357" width="47" height="39" rx="7" fill="#c7f36b"/>
+                  <text x="23" y="25">0</text><text x="74" y="25">0</text><text x="125" y="25">0</text><text x="176" y="25">1</text><text x="227" y="25">0</text><text x="278" y="25">0</text><text x="329" y="25">0</text><text x="380" y="25">0</text>
+                </g>
+              </g>
+              <text x="432" y="210" font-size="12" fill="#64716a">At the first differing bit, dominant 0 beats recessive 1.</text>
+              <text x="432" y="232" font-size="12" font-weight="800" fill="#315222">Node A keeps transmitting; Node B retries later.</text>
+            </svg>
+            <figcaption>Example compares the upper eight bits of IDs 0x080 and 0x0A0. CAN arbitration is bitwise and non-destructive: the loser stops before corrupting the winner.</figcaption>
+          </figure>
+          <div class="callout"><span class="symbol">✓</span><div><strong>Priority rule:</strong> for otherwise comparable frames, the identifier with the lower numeric value wins because its bit pattern presents dominant bits earlier. Standard-vs-extended and data-vs-remote cases have additional arbitration-field rules.</div></div>
+          <div class="callout"><span class="symbol">i</span><div><strong>Bus access:</strong> CAN is multi-master and uses carrier sensing with bitwise arbitration. It is sometimes described as collision resolution / arbitration on message priority; it does not handle collisions like classic Ethernet CSMA/CD.</div></div>
+          <div class="plain-note"><strong>Easy picture:</strong> each node “listens while talking.” Recessive 1 is like letting go of the line; dominant 0 is like pulling it low. If you let go but hear a 0, someone with higher priority is talking, so you stop and try again later.</div>
+        </section>
+
+        <section class="chapter" id="frames">
+          <div class="chapter-kicker">06 · Message anatomy</div>
+          <h2>One frame, several safeguards.</h2>
+          <p class="lede">A data frame starts with a dominant SOF bit, announces its identifier and control information, carries an optional payload, then checks and closes the transmission.</p>
+          <figure class="diagram">
+            <div class="diagram-title"><span>Classic CAN data frame · standard format</span><span>Not to scale</span></div>
+            <svg viewBox="0 0 780 192" role="img" aria-label="Classic CAN standard data frame fields: start of frame, 11-bit identifier and RTR, control field with IDE, reserved bit and DLC, 0 to 8 data bytes, 15-bit CRC and delimiter, ACK slot and delimiter, and 7-bit EOF">
+              <g font-size="11" font-weight="800" text-anchor="middle">
+                <rect x="10" y="48" width="56" height="58" rx="8" fill="#c7f36b"/><text x="38" y="72">SOF</text><text x="38" y="91">1 bit</text>
+                <rect x="71" y="48" width="122" height="58" rx="8" fill="#dceafa"/><text x="132" y="72">Arbitration</text><text x="132" y="91">ID + RTR</text>
+                <rect x="198" y="48" width="105" height="58" rx="8" fill="#e9def8"/><text x="250" y="72">Control</text><text x="250" y="91">IDE + DLC</text>
+                <rect x="308" y="48" width="157" height="58" rx="8" fill="#e5f3c8"/><text x="386" y="72">Data</text><text x="386" y="91">0–8 bytes</text>
+                <rect x="470" y="48" width="111" height="58" rx="8" fill="#ffe4cf"/><text x="525" y="72">CRC</text><text x="525" y="91">15 bits + delimiter</text>
+                <rect x="586" y="48" width="78" height="58" rx="8" fill="#f8d7d4"/><text x="625" y="72">ACK</text><text x="625" y="91">slot + delim.</text>
+                <rect x="669" y="48" width="99" height="58" rx="8" fill="#edf0e9"/><text x="718" y="72">EOF</text><text x="718" y="91">7 recessive</text>
+              </g>
+              <g stroke="#b8c0b4" stroke-width="2"><path d="M67 77h4M194 77h4M304 77h4M466 77h4M582 77h4M665 77h4"/></g>
+              <text x="389" y="143" font-size="11" text-anchor="middle" fill="#64716a">A remote frame requests data and has no payload. Error and overload frames are special signaling sequences.</text>
+              <text x="389" y="166" font-size="11" text-anchor="middle" fill="#64716a">Intermission (IFS): 3 recessive bits separate frames before another transmission may begin.</text>
+            </svg>
+          </figure>
+          <h3>What each part does</h3>
+          <div class="table-wrap"><table>
+            <thead><tr><th>Part</th><th>Plain-language job</th><th>Remember</th></tr></thead>
+            <tbody>
+              <tr><td><strong>SOF</strong></td><td>Announces that a new frame is starting.</td><td>One dominant bit.</td></tr>
+              <tr><td><strong>Arbitration</strong></td><td>Identifies the message and decides priority when nodes start together.</td><td>11-bit base or 29-bit extended ID; RTR is part of Classical CAN arbitration.</td></tr>
+              <tr><td><strong>Control</strong></td><td>Describes frame format and how many payload bytes follow.</td><td>Includes IDE and the 4-bit DLC.</td></tr>
+              <tr><td><strong>Data</strong></td><td>Carries the actual message content.</td><td>0–8 bytes in Classical CAN.</td></tr>
+              <tr><td><strong>CRC</strong></td><td>Lets receivers check whether the frame was corrupted.</td><td>Classical CAN uses a 15-bit CRC plus delimiter.</td></tr>
+              <tr><td><strong>ACK</strong></td><td>Allows a receiver that got a valid frame to acknowledge it.</td><td>Two bit times: ACK slot and recessive delimiter.</td></tr>
+              <tr><td><strong>EOF</strong></td><td>Marks the end of the frame.</td><td>Seven recessive bits; no bit stuffing here.</td></tr>
+              <tr><td><strong>Intermission</strong></td><td>Leaves a short gap before the next frame may start.</td><td>Three recessive bits (IFS).</td></tr>
+            </tbody>
+          </table></div>
+          <div class="table-wrap"><table>
+            <thead><tr><th>Frame type</th><th>Purpose</th><th>Key detail</th></tr></thead>
+            <tbody>
+              <tr><td><strong>Data</strong></td><td>Carry a message and payload.</td><td>RTR is dominant in Classical CAN; payload is 0–8 bytes.</td></tr>
+              <tr><td><strong>Remote</strong></td><td>Request a data frame with a matching identifier.</td><td>RTR is recessive; no data field. Not supported in CAN FD.</td></tr>
+              <tr><td><strong>Error</strong></td><td>Signal a detected protocol error.</td><td>Error flag plus delimiter; exact flag depends on error-active/passive state.</td></tr>
+              <tr><td><strong>Overload</strong></td><td>Request extra delay between frames.</td><td>Special overload flag and delimiter; rarely used by modern controllers.</td></tr>
+            </tbody>
+          </table></div>
+          <div class="callout"><span class="symbol">i</span><div><strong>Error and overload flags:</strong> an error-active node sends six dominant flag bits; overlapping active flags can extend the sequence. An error-passive node sends six recessive flag bits. The error delimiter is eight recessive bits. An overload frame uses a six-dominant-bit flag followed by an eight-bit delimiter.</div></div>
+          <div class="plain-note"><strong>Standard or extended?</strong> A standard/base frame has an 11-bit identifier. An extended frame has a 29-bit identifier (with additional arbitration bits such as SRR and IDE). More ID bits allow more message labels; they do not mean “car” versus “truck” by themselves.</div>
+          <div class="tag-row"><span class="tag">Standard ID: 11 bits</span><span class="tag">Extended ID: 29 bits</span><span class="tag">DLC: 4-bit length code</span><span class="tag">CRC: error detection</span><span class="tag">ACK: receiver confirmation</span></div>
+          <div class="callout"><span class="symbol">i</span><div><strong>ACK is not an application-level reply.</strong> Any receiver that correctly received the frame can drive the ACK slot dominant. It confirms at least one receiver saw a valid frame, not that a particular ECU processed the message.</div></div>
+        </section>
+
+        <section class="chapter" id="traffic">
+          <div class="chapter-kicker">07 · Data handling</div>
+          <h2>Receive what you need.</h2>
+          <p class="lede">All active nodes observe the bus. Acceptance filters compare incoming identifiers against configured masks or lists so the controller can keep relevant messages and ignore others.</p>
+          <div class="steps">
+            <article class="step"><h3>Frame arrives</h3><p>Every connected node sees the physical bus activity.</p></article>
+            <article class="step"><h3>Validate</h3><p>Controller checks framing, CRC, and other protocol rules; receivers may acknowledge a valid frame.</p></article>
+            <article class="step"><h3>Filter &amp; deliver</h3><p>Matching identifiers are passed to software; application logic interprets their payload.</p></article>
+          </div>
+          <div class="card-grid">
+            <article class="card"><h3>Identifier meaning</h3><p>IDs are defined by the system’s communication design. A message database (for example, a DBC) can map IDs and bit positions to signals such as speed or switch state.</p></article>
+            <article class="card"><h3>Payload meaning</h3><p>CAN itself does not define what each payload byte means. Signal scaling, units, sender, receiver, and update rate belong to the application/network specification.</p></article>
+          </div>
+          <div class="diagram">
+            <div class="diagram-title"><span>Example message in a trace</span><span>Illustrative only</span></div>
+            <div class="tag-row"><span class="tag">ID · 0x123</span><span class="tag">DLC · 2 bytes</span><span class="tag">Data · 2A 07</span><span class="tag">Receiver · filters for 0x123</span></div>
+            <p class="example-copy">The trace tells you the identifier and the two raw bytes. A network description is needed to know whether <code>2A 07</code> means a temperature, a counter, or something else.</p>
+          </div>
+          <div class="callout warning"><span class="symbol">!</span><div><strong>Unique IDs are a system-design convention, not a physical impossibility.</strong> Two nodes sending identical arbitration fields can continue together, but differing data may cause an error. Design each message stream so ownership and timing are unambiguous.</div></div>
+          <div class="plain-note"><strong>Easy picture:</strong> every ECU can hear the announcement, then its filter decides whether to hand that frame to its software. The ID is like a radio station name, not a private address on an envelope.</div>
+        </section>
+
+        <section class="chapter" id="errors">
+          <div class="chapter-kicker">08 · Detection &amp; recovery</div>
+          <h2>Errors are signaled, not hidden.</h2>
+          <p class="lede">CAN controllers check each frame while sending and receiving. When a check fails, the controller can signal an error and adjust its error counters. Bus-off is a fault-confinement state—not a sixth CAN error type.</p>
+          <div class="table-wrap"><table>
+            <thead><tr><th>Error type</th><th>What it means in plain words</th><th>Example / first check</th></tr></thead>
+            <tbody>
+              <tr><td><strong>Bit</strong></td><td>A node sent one bus value but read the other.</td><td>Outside arbitration or the ACK slot, check wiring, transceiver, noise, and timing.</td></tr>
+              <tr><td><strong>Stuff</strong></td><td>After five identical transmitted bits, the expected opposite-polarity stuff bit was missing or invalid in the stuffed region.</td><td>Inspect timing, waveform quality, and controller compatibility.</td></tr>
+              <tr><td><strong>CRC</strong></td><td>The receiver recalculated the frame check and got a different result.</td><td>Look for noise, bad edges, timing mismatch, or corrupted frames.</td></tr>
+              <tr><td><strong>Form</strong></td><td>A fixed-format bit was not the required value.</td><td>For example, a dominant bit appears in a recessive delimiter or EOF.</td></tr>
+              <tr><td><strong>ACK</strong></td><td>The transmitter expected a dominant ACK but sampled recessive.</td><td>Check whether another active receiver is connected, correctly configured, and able to ACK.</td></tr>
+            </tbody>
+          </table></div>
+          <div class="plain-note"><strong>How to read the error list:</strong> arbitration loss is normal—not a bit error. In arbitration, a node that sends recessive 1 and sees dominant 0 simply withdraws. A dominant bit in the ACK slot is also expected and is not a bit error.</div>
+          <div class="callout"><span class="symbol">i</span><div><strong>CAN FD diagnostics:</strong> CAN FD uses CRC-17 for payloads up to 16 bytes and CRC-21 for longer payloads, with additional fixed stuff bits in the CRC field. Analysis tools may report FD-specific CRC or stuff-count faults; check the controller and analyzer documentation.</div></div>
+          <figure class="diagram">
+            <div class="diagram-title"><span>Fault confinement states</span><span>Controller counters</span></div>
+            <svg viewBox="0 0 760 180" role="img" aria-label="CAN node progresses from error active to error passive and then bus off based on transmit and receive error counters, with error active below 128, error passive at 128 or above, and bus off when transmit error counter reaches 256">
+              <rect x="24" y="44" width="210" height="84" rx="18" fill="#e5f3c8"/><rect x="275" y="44" width="210" height="84" rx="18" fill="#ffe4cf"/><rect x="526" y="44" width="210" height="84" rx="18" fill="#f8d7d4"/>
+              <text x="129" y="78" text-anchor="middle" font-size="15" font-weight="850">Error active</text><text x="129" y="102" text-anchor="middle" font-size="11">TEC &amp; REC below 128</text>
+              <text x="380" y="78" text-anchor="middle" font-size="15" font-weight="850">Error passive</text><text x="380" y="102" text-anchor="middle" font-size="11">TEC or REC reaches 128</text>
+              <text x="631" y="78" text-anchor="middle" font-size="15" font-weight="850">Bus off</text><text x="631" y="102" text-anchor="middle" font-size="11">TEC reaches 256</text>
+              <path d="M237 86h33M488 86h33" stroke="#81917f" stroke-width="2"/><path d="m263 79 8 7-8 7M514 79l8 7-8 7" fill="none" stroke="#81917f" stroke-width="2"/>
+              <text x="380" y="157" text-anchor="middle" font-size="11" fill="#64716a">TEC = transmit error counter · REC = receive error counter</text>
+            </svg>
+            <figcaption>Thresholds shown are the standard fault-confinement state boundaries. Counter updates have specific rules and exceptions; error-passive status is not simply a “fault healed” indicator.</figcaption>
+          </figure>
+          <div class="card-grid">
+            <article class="card"><h3>Error active</h3><p>A node can signal detected errors with an active error flag. This helps stop a corrupted frame from being accepted.</p></article>
+            <article class="card"><h3>Error passive</h3><p>A node with a high transmit or receive error counter participates more cautiously and sends a passive error flag.</p></article>
+            <article class="card"><h3>Bus off</h3><p>A node whose transmit error counter reaches the bus-off threshold stops transmitting to protect the rest of the network.</p></article>
+            <article class="card"><h3>Recovery</h3><p>Classical CAN recovery requires observing 128 occurrences of 11 consecutive recessive bits. The controller may recover automatically or the ECU software may control recovery according to system policy.</p></article>
+          </div>
+          <h3>Bus-off causes: the practical categories</h3>
+          <p>A controller enters bus-off when its transmit error counter (TEC) exceeds 255. There is one bus-off state in Classical CAN—not a separate “short-to-battery bus-off” or “wiring bus-off.” These are common underlying faults that can make transmit errors accumulate:</p>
+          <div class="table-wrap"><table>
+            <thead><tr><th>Fault category</th><th>Examples</th><th>What to check</th></tr></thead>
+            <tbody>
+              <tr><td><strong>Open / disconnected bus</strong></td><td>CAN_H or CAN_L broken, loose connector, disconnected ECU, missing terminator.</td><td>Harness continuity and connectors; powered-off resistance across the bus.</td></tr>
+              <tr><td><strong>Short circuit</strong></td><td>CAN_H shorted to CAN_L; either line shorted to ground or battery voltage.</td><td>With the system safely powered down, isolate sections and test the wiring against the vehicle schematic.</td></tr>
+              <tr><td><strong>Termination / signal quality</strong></td><td>Missing, extra, misplaced, or incorrect termination; long stubs; poor cable or connector contact.</td><td>Check the intended two-end termination and inspect differential waveforms with suitable equipment.</td></tr>
+              <tr><td><strong>Bit timing mismatch</strong></td><td>Wrong nominal rate, sample point, clock configuration, or incompatible CAN FD data-phase timing.</td><td>Compare every node’s generated configuration with the network specification.</td></tr>
+              <tr><td><strong>No ACK receiver</strong></td><td>Only one active node is transmitting, receivers are disconnected, or an analyzer is listen-only.</td><td>Confirm a second active, compatible node can ACK the frame; an ACK error can repeatedly raise the sender’s TEC.</td></tr>
+              <tr><td><strong>Transceiver, power, or noise</strong></td><td>Failed transceiver, poor reference/ground, supply disturbance, or severe electromagnetic interference.</td><td>Check ECU supply and ground, transceiver state, wiring route, and trace/scope evidence.</td></tr>
+              <tr><td><strong>Incompatible frame format</strong></td><td>A Classical-CAN-only node is exposed to CAN FD frames it cannot interpret.</td><td>Verify all connected nodes and gateways support the traffic actually sent on that segment.</td></tr>
+            </tbody>
+          </table></div>
+          <div class="callout warning"><span class="symbol">!</span><div><strong>Important distinction:</strong> bus-off is driven by the transmit error counter. Receive errors can raise REC and make a node error passive, but receive errors by themselves do not mean that node has gone bus off. A short or missing terminator is a possible cause of errors, not an automatic bus-off event.</div></div>
+          <h3>A safe bus-off investigation sequence</h3>
+          <div class="steps">
+            <article class="step"><h3>Save evidence</h3><p>Record ECU state, TEC/REC, controller flags, DTC or event data, bus trace, and test setup before resetting the node.</p></article>
+            <article class="step"><h3>Check the physical bus</h3><p>Verify power/ground, wiring, CAN_H/CAN_L, connectors, and termination against the project diagram.</p></article>
+            <article class="step"><h3>Check timing &amp; traffic</h3><p>Confirm nominal/data bit timing, frame format, active ACK-capable peers, and which messages were being transmitted.</p></article>
+            <article class="step"><h3>Fix, then recover</h3><p>Correct the cause first. Follow the ECU/controller recovery policy; repeatedly restarting a node without fixing the fault can hide the real issue.</p></article>
+          </div>
+          <div class="callout"><span class="symbol">⌕</span><div><strong>Field troubleshooting:</strong> inspect harness continuity and shorts, power and ground, connector seating, termination, bit-rate/sample-point configuration, error counters, DTCs, and a bus trace. Use a CAN analyzer (for example, a CANoe-style trace tool) to correlate symptoms with traffic.</div></div>
+          <div class="callout"><span class="symbol">↻</span><div><strong>Recovery-time example:</strong> 128 × 11 recessive bit times at 500 kbit/s is at least 1,408 ÷ 500,000 = 2.816 ms of qualifying bus time. This is not a guaranteed wall-clock recovery time: the bus must provide the required sequences, and controller/software policy also matters.</div></div>
+          <div class="callout"><span class="symbol">i</span><div><strong>Can you capture a bus-off ECU?</strong> The bus-off ECU stops transmitting normal CAN frames, so it may not be able to report its own state over that bus. Other nodes’ traffic can still be captured; get the affected ECU’s status from controller registers, a diagnostic/event log, or recovery telemetry if the design provides it.</div></div>
+          <div class="plain-note"><strong>Easy picture:</strong> error counters are a controller’s “trust meter.” Occasional errors are detected and reported; repeated transmit/receive errors make the node step back, and a transmit counter reaching 256 takes it bus off. Error passive does not mean the fault has healed.</div>
+        </section>
+
+        <section class="chapter" id="can-fd">
+          <div class="chapter-kicker">09 · Types &amp; standards</div>
+          <h2>CAN types, formats, and standards.</h2>
+          <p class="lede">“CAN type” can mean the frame identifier format, the data-link generation, or the electrical bus. Keep those three choices separate when designing or debugging an ECU.</p>
+          <p class="lede"><strong>CAN FD</strong> means Controller Area Network with Flexible Data-Rate. It was designed to move more payload per frame and optionally send the data phase faster than the arbitration phase.</p>
+          <div class="compare">
+            <article class="classic"><h3>Classical CAN</h3><ul><li>Payload: up to 8 bytes per frame.</li><li>Nominal bit rate can reach 1 Mbit/s in suitable networks; achievable rate and cable length are related.</li><li>11-bit base or 29-bit extended identifiers.</li><li>One bit rate across the frame.</li></ul></article>
+            <article class="fd"><h3>CAN FD</h3><ul><li>Payload: up to 64 bytes per frame.</li><li>Can use a faster data-phase bit rate while arbitration remains at the nominal rate.</li><li>Supports 11-bit base and 29-bit extended identifiers.</li><li>FDF (also called EDL in early material) marks the FD format; BRS enables the faster phase; ESI reports error state.</li><li>Remote frames are not part of CAN FD.</li></ul></article>
+          </div>
+          <h3>How a CAN FD frame uses two bit rates</h3>
+          <div class="table-wrap"><table>
+            <thead><tr><th>Frame part</th><th>What happens</th><th>Key field</th></tr></thead>
+            <tbody>
+              <tr><td><strong>Arbitration</strong></td><td>Nodes use the configured nominal bit rate to compete for the bus, like Classical CAN.</td><td>Identifier and arbitration bits</td></tr>
+              <tr><td><strong>Format &amp; switch</strong></td><td>The FD format is identified. If a faster data phase is configured, the frame switches rate at the defined boundary.</td><td>FDF identifies CAN FD; BRS requests the rate switch.</td></tr>
+              <tr><td><strong>Data &amp; CRC</strong></td><td>More payload bytes are sent; the data phase may use the faster configured rate.</td><td>Up to 64 payload bytes; CRC-17 for up to 16 bytes, CRC-21 for longer payloads.</td></tr>
+              <tr><td><strong>ACK &amp; end</strong></td><td>Nodes return to the nominal rate at the protocol-defined point and finish the frame.</td><td>ESI indicates the transmitter’s error state.</td></tr>
+            </tbody>
+          </table></div>
+          <div class="plain-note"><strong>What the letters mean:</strong> FD = Flexible Data-Rate. FDF (called EDL in early material) marks an FD frame; BRS = Bit Rate Switch; ESI = Error State Indicator. BRS can be disabled, so CAN FD does not always run its data phase faster.</div>
+          <div class="table-wrap"><table>
+            <thead><tr><th>Family</th><th>Payload overview</th><th>Useful distinction</th></tr></thead>
+            <tbody>
+              <tr><td><strong>Classical CAN</strong></td><td>0–8 bytes</td><td>Mature, compact, widely used.</td></tr>
+              <tr><td><strong>CAN FD</strong></td><td>0–64 bytes</td><td>Flexible data rate; faster data phase is optional and network-dependent.</td></tr>
+              <tr><td><strong>CAN XL</strong></td><td>Up to 2048 bytes</td><td>Newer CAN technology for larger payloads and higher data rates; requires compatible infrastructure.</td></tr>
+            </tbody>
+          </table></div>
+          <div class="callout"><span class="symbol">i</span><div><strong>CAN FD DLC is encoded:</strong> DLC values 0–8 represent 0–8 bytes; values 9–15 represent 12, 16, 20, 24, 32, 48, and 64 bytes. In Classical CAN, payloads are at most 8 bytes; follow the controller and project rules for reserved DLC values.</div></div>
+          <h3>Where CAN FD is used</h3>
+          <div class="card-grid">
+            <article class="card"><h3>More ECU data per message</h3><p>Vehicle domain or zone controllers can send larger status/control payloads with fewer frames than Classical CAN, when the project’s network design supports FD.</p></article>
+            <article class="card"><h3>Faster diagnostic transfers</h3><p>Some platforms use CAN FD for diagnostic or software-download traffic. ISO-TP may still be used; the project defines addressing, payload, and timing.</p></article>
+            <article class="card"><h3>Modern control networks</h3><p>Chassis, powertrain, body, and gateway networks may adopt FD to handle larger messages or more throughput without changing every ECU to a high-bandwidth Ethernet link.</p></article>
+            <article class="card"><h3>When another network fits better</h3><p>Very high-bandwidth camera/video or bulk data may need automotive Ethernet. If the installed ECUs are Classical-CAN-only, use Classical CAN on that segment.</p></article>
+          </div>
+          <div class="callout warning"><span class="symbol">!</span><div><strong>CAN FD does not mean “always 8 Mbit/s.”</strong> Data-phase rates depend on the controller, transceiver, cable, topology, and timing margin. Do not mix FD frames onto a segment containing incompatible Classical-CAN-only nodes.</div></div>
+          <h3>Frame identifier formats</h3>
+          <div class="table-wrap"><table>
+            <thead><tr><th>Format</th><th>Identifier size</th><th>What to know as a developer</th></tr></thead>
+            <tbody>
+              <tr><td><strong>Base / standard</strong></td><td>11 bits (2,048 possible values)</td><td>Compact arbitration field; IDE is dominant (0) in a Classical CAN base frame.</td></tr>
+              <tr><td><strong>Extended</strong></td><td>29 bits (over 500 million possible values)</td><td>Adds 18 identifier bits and extra arbitration bits including SRR and IDE; IDE is recessive (1). It is not reserved for a particular vehicle class.</td></tr>
+            </tbody>
+          </table></div>
+          <p class="lede">CAN 2.0A describes the 11-bit base format; CAN 2.0B added support for the 29-bit extended format. Both are Classical CAN. “Standard ID” and “extended ID” describe the frame format—not a different physical bus.</p>
+          <h3>Three different choices often called “CAN type”</h3>
+          <div class="table-wrap"><table>
+            <thead><tr><th>Choice</th><th>Examples</th><th>Why it matters</th></tr></thead>
+            <tbody>
+              <tr><td><strong>Data-link / frame generation</strong></td><td>Classical CAN, CAN FD, CAN XL</td><td>Determines frame layout, maximum payload, and which controllers can understand the traffic.</td></tr>
+              <tr><td><strong>Identifier format</strong></td><td>11-bit base, 29-bit extended</td><td>Changes arbitration fields and the available identifier namespace.</td></tr>
+              <tr><td><strong>Physical layer</strong></td><td>High-speed differential, fault-tolerant low-speed, single-wire variants</td><td>Determines transceiver, wiring, signal levels, topology, and compatible network.</td></tr>
+            </tbody>
+          </table></div>
+          <h3>Useful standards map</h3>
+          <div class="table-wrap"><table>
+            <thead><tr><th>Standard / family</th><th>Scope</th><th>Where an engineer meets it</th></tr></thead>
+            <tbody>
+              <tr><td><strong>ISO 11898-1</strong></td><td>CAN data-link and physical-coding rules.</td><td>Frame behavior, arbitration, error handling; editions cover the CAN generations they specify.</td></tr>
+              <tr><td><strong>ISO 11898-2</strong></td><td>High-speed CAN physical medium interface.</td><td>Differential CAN_H/CAN_L transceivers used by many vehicle networks.</td></tr>
+              <tr><td><strong>ISO 11898-3</strong></td><td>Low-speed, fault-tolerant CAN physical layer.</td><td>Legacy or specialized body networks; not electrically interchangeable with high-speed CAN.</td></tr>
+              <tr><td><strong>SAE J2411</strong></td><td>Single-wire CAN physical-layer specification.</td><td>Specialized/legacy networks; requires its matching transceiver and wiring, not a two-wire high-speed CAN connection.</td></tr>
+              <tr><td><strong>ISO 15765-2</strong></td><td>Diagnostic communication over CAN transport (DoCAN / ISO-TP).</td><td>Segmentation, flow control, and reassembly for messages larger than one frame.</td></tr>
+              <tr><td><strong>ISO 14229</strong></td><td>Unified Diagnostic Services (UDS).</td><td>Diagnostic services such as reading data, routines, security access, and downloads.</td></tr>
+              <tr><td><strong>SAE J1939</strong></td><td>Vehicle-network protocol family for commercial vehicles.</td><td>29-bit identifiers, parameter groups, and heavy-duty diagnostics/transport conventions.</td></tr>
+              <tr><td><strong>CANopen / CiA 301</strong></td><td>Higher-layer device communication over CAN.</td><td>Industrial devices, object dictionary, process data, and network management.</td></tr>
+              <tr><td><strong>OBD-II / EOBD</strong></td><td>Regulated vehicle emissions diagnostics and connector requirements (including SAE J1979 / ISO 15031 service definitions).</td><td>Scan-tool access; the exact protocol and services depend on vehicle market and model year. OBD-II is not another name for UDS.</td></tr>
+            </tbody>
+          </table></div>
+          <div class="callout"><span class="symbol">i</span><div><strong>Standards are layered:</strong> ISO 11898 defines CAN itself; ISO-TP and UDS define higher-level communication. A project may also specify AUTOSAR, J1939, a DBC, an ARXML network description, or OEM rules. Follow the project’s exact revision and configuration.</div></div>
+          <div class="plain-note"><strong>Easy picture:</strong> pick the frame family (Classical, FD, or XL), then the ID size (11 or 29 bits), then the matching physical layer and transceiver. Those choices must agree across the network.</div>
+        </section>
+
+        <section class="chapter" id="protocols">
+          <div class="chapter-kicker">10 · Protocols &amp; diagnostics</div>
+          <h2>CAN carries frames; protocols add meaning.</h2>
+          <p class="lede">Higher-layer protocols define how devices identify themselves, exchange larger messages, request diagnostics, or describe signals. They build on CAN rather than replacing its physical bus.</p>
+          <div class="card-grid">
+            <article class="card"><div class="icon">⇄</div><h3>CAN-TP / ISO-TP</h3><p>Transport protocol for transferring diagnostic or application messages larger than one CAN frame by segmenting and reassembling data.</p></article>
+            <article class="card"><div class="icon tint-blue">⌕</div><h3>UDS</h3><p>Unified Diagnostic Services defines diagnostic services such as reading data, routines, and fault codes. It commonly runs over ISO-TP on CAN.</p></article>
+            <article class="card"><div class="icon tint-orange">⚙</div><h3>Device networks</h3><p>Examples include CANopen and J1939, which define conventions and services for particular device or vehicle domains.</p></article>
+            <article class="card"><div class="icon tint-purple">▦</div><h3>Signal databases</h3><p>DBC-style descriptions map message IDs and payload bits to named signals, scaling, units, and senders.</p></article>
+          </div>
+          <div class="steps">
+            <article class="step"><h3>CAN frame</h3><p>Carries a small piece of data on the bus.</p></article>
+            <article class="step"><h3>ISO-TP</h3><p>Splits a longer diagnostic message into frames and joins them at the other end.</p></article>
+            <article class="step"><h3>UDS service</h3><p>Defines the diagnostic request, such as asking an ECU for a fault code.</p></article>
+          </div>
+          <div class="card"><h3>Bootloader and application</h3><p>An ECU may start with bootloader software that supports programming or recovery, then run its application software. These are ECU software roles—not extra CAN frame fields. CAN may carry programming or diagnostic traffic when the system is designed for it.</p></div>
+          <div class="plain-note"><strong>Easy picture:</strong> CAN is the road, ISO-TP is the way to ship a large package in smaller boxes, and UDS describes what the package asks the ECU to do.</div>
+          <h3>Common diagnostic path</h3>
+          <div class="steps">
+            <article class="step"><h3>Tester request</h3><p>A scan tool asks for a diagnostic service using the vehicle’s configured addressing.</p></article>
+            <article class="step"><h3>Transport &amp; routing</h3><p>CAN frames carry the request; ISO-TP joins multiple frames when required. A gateway may route it to the target ECU.</p></article>
+            <article class="step"><h3>ECU response</h3><p>UDS service logic checks the request and returns data, a result, or a diagnostic negative response.</p></article>
+          </div>
+          <div class="tag-row"><span class="tag">Automotive powertrain &amp; body</span><span class="tag">Industrial automation</span><span class="tag">Medical equipment</span><span class="tag">Lifts &amp; mobile machinery</span><span class="tag">Aerospace systems</span></div>
+        </section>
+
+        <section class="chapter" id="developer">
+          <div class="chapter-kicker">11 · Professional practice</div>
+          <h2>How an automotive embedded engineer uses CAN.</h2>
+          <p class="lede">CAN work is not only “send bytes.” An engineer connects requirements, network databases, controller configuration, embedded software, diagnostics, and physical-bus testing.</p>
+          <h3>From application signal to bus</h3>
+          <figure class="diagram developer-flow">
+            <div class="diagram-title"><span>A common AUTOSAR Classic transmit path</span><span>Simplified overview</span></div>
+            <svg viewBox="0 0 820 190" role="img" aria-label="Signal flows from application software components through RTE, COM, PduR, CanIf, CAN driver and controller, transceiver, and onto CAN_H and CAN_L bus wires.">
+              <g font-size="10" font-weight="800" text-anchor="middle">
+                <rect x="10" y="50" width="95" height="62" rx="11" fill="#e5f3c8"/><text x="57" y="75">Application</text><text x="57" y="92">SWC</text>
+                <rect x="113" y="50" width="75" height="62" rx="11" fill="#dceafa"/><text x="150" y="84">RTE</text>
+                <rect x="196" y="50" width="75" height="62" rx="11" fill="#e9def8"/><text x="233" y="84">COM</text>
+                <rect x="279" y="50" width="75" height="62" rx="11" fill="#ffe4cf"/><text x="316" y="84">PduR</text>
+                <rect x="362" y="50" width="75" height="62" rx="11" fill="#f8d7d4"/><text x="399" y="84">CanIf</text>
+                <rect x="445" y="50" width="95" height="62" rx="11" fill="#e5f3c8"/><text x="492" y="75">CAN driver</text><text x="492" y="92">/ controller</text>
+                <rect x="548" y="50" width="92" height="62" rx="11" fill="#dceafa"/><text x="594" y="75">CAN</text><text x="594" y="92">transceiver</text>
+                <rect x="648" y="50" width="160" height="62" rx="11" fill="#f2f4ed"/><text x="728" y="75">CAN_H + CAN_L</text><text x="728" y="92">physical network</text>
+              </g>
+              <g stroke="#9ba99c" stroke-width="2">
+                <path d="M105 81h8M188 81h8M271 81h8M354 81h8M437 81h8M540 81h8M640 81h8"/>
+                <path d="m109 77 4 4-4 4M192 77l4 4-4 4M275 77l4 4-4 4M358 77l4 4-4 4M441 77l4 4-4 4M544 77l4 4-4 4M644 77l4 4-4 4"/>
+              </g>
+              <text x="410" y="144" text-anchor="middle" font-size="10" fill="#64716a">Receive path runs in the opposite direction; project configurations and generated code determine exact routing.</text>
+              <text x="410" y="164" text-anchor="middle" font-size="10" fill="#64716a">PduR = PDU Router · CanIf = CAN Interface · COM packs/unpacks configured signals</text>
+            </svg>
+            <figcaption>Conceptual transmit path in AUTOSAR Classic. A non-AUTOSAR ECU has different software layers, but still needs controller, driver, transceiver, and a correct network definition. <span class="developer-flow-hint">Scroll sideways to inspect the full path.</span></figcaption>
+          </figure>
+          <h3>What the developer actually configures</h3>
+          <div class="card-grid">
+            <article class="card"><h3>Network description</h3><p>Use the approved DBC or AUTOSAR ARXML to identify message IDs, senders, receivers, signal bit positions, endianness, scaling, units, cycles, and timeout expectations.</p></article>
+            <article class="card"><h3>Controller &amp; driver</h3><p>Configure nominal bit timing, sample point, synchronization jump width, controller mode, filters, transmit mailboxes, and—if CAN FD is used—the data-phase timing and BRS support.</p></article>
+            <article class="card"><h3>Application behavior</h3><p>Implement the right update period, alive counter or sequence handling where required, signal validity, timeout reaction, and system-approved end-to-end protection.</p></article>
+            <article class="card"><h3>Diagnostics &amp; network state</h3><p>Integrate transmit/receive indications, error notifications, bus-off handling, communication state, sleep/wake behavior, and diagnostic services with the ECU software architecture.</p></article>
+            <article class="card"><h3>Schedule &amp; bus load</h3><p>Check message periods and priorities against the network timing budget. Estimate load from frame rates and bits per frame, including overhead and bit stuffing; verify worst-case latency, not just an average load number.</p></article>
+            <article class="card"><h3>Safety &amp; security are separate</h3><p>CAN’s frame CRC detects transmission errors; it does not authenticate a sender. System-level end-to-end protection can detect some data corruption or repetition, while security mechanisms such as AUTOSAR SecOC can add authenticity and freshness where specified.</p></article>
+          </div>
+          <h3>Verification before release</h3>
+          <div class="steps">
+            <article class="step"><h3>Unit &amp; integration</h3><p>Check signal packing, byte order, scaling, invalid values, counters, timeouts, and generated configuration against the approved network description.</p></article>
+            <article class="step"><h3>HIL / network tests</h3><p>Exercise normal traffic, missing or delayed messages, diagnostics, sleep/wake, bus-off notification and recovery, and relevant network-management behavior.</p></article>
+            <article class="step"><h3>Vehicle confirmation</h3><p>Confirm timing, bus load, gateway routing, diagnostic access, and fault reactions on the target network using the project’s acceptance criteria.</p></article>
+          </div>
+          <h3>Bring-up and debugging checklist</h3>
+          <div class="table-wrap"><table>
+            <thead><tr><th>Symptom</th><th>Start with these checks</th><th>Useful evidence</th></tr></thead>
+            <tbody>
+              <tr><td><strong>No traffic seen</strong></td><td>ECU power/ground, connector, CAN_H/CAN_L continuity, operating mode, bit timing, and analyzer channel setup.</td><td>Controller status, scope trace, and analyzer configuration.</td></tr>
+              <tr><td><strong>ACK errors</strong></td><td>Is another active node connected? Does it use the same nominal bit rate and compatible frame format? Check wiring and termination.</td><td>ACK error counter, bus trace, and powered-off resistance check.</td></tr>
+              <tr><td><strong>Frames visible but signals wrong</strong></td><td>Compare ID, DLC, byte order, start bit, length, signedness, scale, offset, multiplexing, and database version.</td><td>Raw frame bytes beside the approved DBC/ARXML definition.</td></tr>
+              <tr><td><strong>Intermittent errors</strong></td><td>Check stubs, connector contact, grounding/reference, cable routing, termination, sample point, and bit-rate mismatch.</td><td>Error frames/counters, oscilloscope differential waveform, and test conditions.</td></tr>
+              <tr><td><strong>ECU goes bus off</strong></td><td>Read the transmit error/status history first; find the physical or configuration cause before attempting recovery.</td><td>TEC/REC, controller state, DTC/event log, and timestamped bus capture.</td></tr>
+            </tbody>
+          </table></div>
+          <div class="card-grid">
+            <article class="card"><h3>Bench sanity checks</h3><p>Use the project wiring diagram and specified connector pinout. Confirm power and ground, CAN_H and CAN_L polarity, compatible transceivers, and the required network termination. With power removed, two 120 Ω end terminators often measure about 60 Ω across CAN_H/CAN_L.</p></article>
+            <article class="card"><h3>Analyze a trace</h3><p>Check timestamp, channel, frame format, ID, DLC, data bytes, direction, period, error state, and bus load. Then decode the signals using the exact project database. A trace decodes protocol traffic; a scope helps inspect electrical waveforms.</p></article>
+          </div>
+          <div class="callout warning"><span class="symbol">!</span><div><strong>Do not copy a rate or connector pinout from a generic example.</strong> Values such as 500 kbit/s Classical CAN, 2.5 Mbit/s CAN FD data phase, or a DB9 pin assignment are only correct when the vehicle/project specification says so. Confirm with the network design.</div></div>
+          <div class="plain-note"><strong>Professional habit:</strong> start with the interface control document and network database, record the exact ECU state and test setup, reproduce the issue, and change one variable at a time. A correct CAN frame can still contain an unsafe or invalid application signal.</div>
+        </section>
+
+        <section class="chapter" id="data-tools">
+          <div class="chapter-kicker">12 · Bench to decoded signal</div>
+          <h2>How do you get CAN data?</h2>
+          <p class="lede">A CAN tool does not magically know what every byte means. It captures the electrical traffic as frames first; a matching network database or diagnostic protocol is needed to decode meaningful signals.</p>
+          <h3>From ECU software to your screen</h3>
+          <div class="steps">
+            <article class="step"><h3>Software creates a value</h3><p>An application produces a signal such as wheel speed, switch state, or temperature.</p></article>
+            <article class="step"><h3>ECU packs the signal</h3><p>COM or application code places it in a configured message and gives it an ID and cycle time.</p></article>
+            <article class="step"><h3>Controller transmits</h3><p>The CAN controller arbitrates, encodes the frame, checks errors, and passes bus-level bits to the transceiver.</p></article>
+            <article class="step"><h3>Interface captures</h3><p>A compatible CAN interface timestamps the frame and sends raw ID, DLC, data, and status to analyzer software.</p></article>
+            <article class="step"><h3>Database decodes</h3><p>A matching DBC/ARXML or diagnostic definition converts raw bits into named signals, units, and values.</p></article>
+          </div>
+          <div class="callout"><span class="symbol">i</span><div><strong>Raw frame versus decoded signal:</strong> <code>ID 0x123 · DLC 2 · data 2A 07</code> is raw traffic. The DBC/ARXML supplies start bit, bit length, byte order, signedness, scale, offset, and units. For a linear signal, decoded value = raw value × scale + offset.</div></div>
+          <h3>A practical capture workflow</h3>
+          <div class="steps">
+            <article class="step"><h3>Find the right connection</h3><p>Use the approved wiring diagram, ECU connector, test harness, or diagnostic connector. OBD-II does not expose every internal vehicle message.</p></article>
+            <article class="step"><h3>Match the interface</h3><p>Choose a hardware channel that supports the physical network and frame type: high-speed CAN, CAN FD, or another specified CAN variant.</p></article>
+            <article class="step"><h3>Configure the channel</h3><p>Set nominal bit rate, FD data bit rate/BRS if used, identifier format, termination arrangement, and listen/active mode to match the test setup.</p></article>
+            <article class="step"><h3>Capture raw traffic</h3><p>Log timestamps, channel, IDs, DLC, payload, bus load, and error/status events before applying a database.</p></article>
+            <article class="step"><h3>Decode and verify</h3><p>Load the correct DBC/ARXML or run an authorized diagnostic request; compare a decoded signal against ECU state or a known stimulus.</p></article>
+          </div>
+          <h3>Tools used in automotive CAN work</h3>
+          <div class="table-wrap"><table>
+            <thead><tr><th>Tool category</th><th>Examples</th><th>Best for</th></tr></thead>
+            <tbody>
+              <tr><td><strong>CAN interface + analyzer</strong></td><td>Vector VN interfaces with CANoe/CANalyzer; PEAK PCAN with PCAN-View/PCAN-Explorer; Kvaser interfaces with CANKing/CANlib; Intrepid ValueCAN with Vehicle Spy.</td><td>Capturing, transmitting on an approved setup, decoding databases, replay, simulation, and diagnostics. Confirm the exact interface supports CAN FD when required.</td></tr>
+              <tr><td><strong>Linux development tools</strong></td><td>SocketCAN with a supported USB-CAN adapter; `candump`, `cansend`, `canplayer`, and ISO-TP utilities from can-utils.</td><td>Command-line logging and bench integration. Raw transmit utilities should only be used on an isolated, authorized test network.</td></tr>
+              <tr><td><strong>Open / lower-cost analyzers</strong></td><td>SavvyCAN or adapter-vendor viewers, paired with compatible interface hardware.</td><td>Basic logging, plotting, and exploration. Verify driver support, timestamp quality, FD support, and safety of transmit features.</td></tr>
+              <tr><td><strong>Oscilloscope &amp; electrical tools</strong></td><td>Automotive oscilloscope, suitable differential probe, DMM, breakout harness, bench supply.</td><td>Checking CAN_H/CAN_L waveforms, differential levels, timing, power/ground, shorts, and intermittent physical faults.</td></tr>
+              <tr><td><strong>Diagnostic tester</strong></td><td>OEM scan tool or an authorized UDS/OBD diagnostic tester.</td><td>Reading supported DTCs and data, running permitted diagnostic services, and checking ECU responses.</td></tr>
+              <tr><td><strong>Measurement &amp; calibration</strong></td><td>Vector CANape; ETAS INCA (with the project’s supported interfaces and configuration).</td><td>Measurement, calibration, and correlation of ECU variables with bus traffic.</td></tr>
+              <tr><td><strong>AUTOSAR configuration</strong></td><td>Vector DaVinci Developer/Configurator; Elektrobit tresos; project-specific generators.</td><td>Configuring communication stack, signals, routing, diagnostics, and generating ECU integration artifacts.</td></tr>
+              <tr><td><strong>Network descriptions</strong></td><td>DBC, AUTOSAR ARXML, OEM interface-control documents, J1939/CANopen definitions.</td><td>Defining IDs, signal layout, senders, receivers, cycle times, scaling, and higher-layer meaning.</td></tr>
+            </tbody>
+          </table></div>
+          <h3>Choose the tool by the question</h3>
+          <div class="card-grid">
+            <article class="card"><h3>“Is the signal electrical?”</h3><p>Use a scope and appropriate differential probe; a software trace cannot show ringing, common-mode voltage, or edge shape.</p></article>
+            <article class="card"><h3>“What frame is on the bus?”</h3><p>Use a CAN interface and analyzer; confirm channel, bitrate, frame format, timestamps, and whether the interface is listen-only.</p></article>
+            <article class="card"><h3>“What does this byte mean?”</h3><p>Use the exact project DBC/ARXML or protocol specification and verify byte order, scaling, multiplexing, and version.</p></article>
+            <article class="card"><h3>“What does the ECU report?”</h3><p>Use the authorized diagnostic tool and correct UDS/OBD addressing; a diagnostic response is not the same as a periodic broadcast signal.</p></article>
+          </div>
+          <div class="callout warning"><span class="symbol">!</span><div><strong>Safe setup matters:</strong> confirm authorization, vehicle state, connector pinout, power, and termination before connecting. Listen-only interfaces do not ACK frames; an isolated transmitter with no ACK-capable peer can accumulate errors. Do not inject arbitrary frames into a live road vehicle.</div></div>
+          <div class="plain-note"><strong>Professional rule:</strong> save the raw capture and the exact database/configuration versions together. A decoded log without matching metadata can be misleading and difficult to reproduce.</div>
+        </section>
+
+        <section class="chapter" id="practice">
+          <div class="chapter-kicker">13 · Practice &amp; FAQs</div>
+          <h2>Put the ideas together.</h2>
+          <div class="card-grid">
+            <article class="card"><h3>Example · Which ID wins?</h3><p>Two nodes start together with IDs 0x080 and 0x0A0. Their first differing arbitration bit is 0 for 0x080 and 1 for 0x0A0. Dominant 0 wins, so 0x080 continues and 0x0A0 retries later.</p></article>
+            <article class="card"><h3>Example · Estimate bus-off recovery</h3><p>At 500 kbit/s, 128 × 11 bit times is 1,408 / 500,000 seconds = <strong>2.816 ms</strong> as a theoretical minimum for the required recessive sequences. Actual recovery can take longer due to traffic and implementation policy.</p></article>
+            <article class="card"><h3>Example · One node on the bus?</h3><p>A lone transmitter usually sees no ACK and retransmits, increasing its transmit error count. It may eventually become error passive or bus off; exact progression follows controller rules.</p></article>
+            <article class="card"><h3>Example · CAN_H and CAN_L shorted</h3><p>A short collapses the differential signal and usually prevents reliable communication. Diagnose it as a physical-layer fault; do not assume every short automatically causes bus-off in every node.</p></article>
+          </div>
+          <div class="faq">
+            <details><summary>Why put 120 Ω at both ends?</summary><p>The end terminators match the characteristic impedance of the cable to reduce signal reflections. Two 120 Ω resistors in parallel measure about 60 Ω across the bus when unpowered.</p></details>
+            <details><summary>Is a CAN bus always 40 meters long?</summary><p>No. Cable length depends on bit rate, cable characteristics, stubs, transceivers, and timing margins. “40 m” is a rule-of-thumb for some configurations, not a universal CAN limit.</p></details>
+            <details><summary>Was I2C the bus used before CAN in cars?</summary><p>Not as a general predecessor. I2C is commonly a short-distance connection between chips on the same circuit board; CAN is designed for communication between distributed controllers over a vehicle network.</p></details>
+            <details><summary>What is the difference between a node and a message?</summary><p>A node is a device connected to the network. A message is a frame transmitted on that network.</p></details>
+            <details><summary>Does CAN have a ground wire?</summary><p>Many systems include a ground/reference conductor and shielding practices appropriate to the design, but the CAN_H/CAN_L data signaling itself is differential. Follow the network and transceiver requirements.</p></details>
+            <details><summary>Which pins are CAN on a DB9 connector?</summary><p>There is no single universal CAN DB9 pinout. Some established connector conventions use pins 2 and 7 for CAN_L and CAN_H, but verify the equipment-specific documentation before connecting.</p></details>
+            <details><summary>Can two nodes transmit the same identifier?</summary><p>They can physically start together. If all arbitration bits match, neither loses arbitration; if later transmitted content differs, a bit error can occur. Message ownership should be unambiguous in a well-designed network.</p></details>
+          </div>
+        </section>
+
+        <section class="chapter" id="revision">
+          <div class="chapter-kicker">14 · Take it with you</div>
+          <h2>The 60-second CAN review.</h2>
+          <p class="lede">If you remember these anchor points, you have the foundations for reading a trace or beginning a network debug.</p>
+          <div class="quick-sheet">
+            <div><b>CAN means</b><span>Controller Area Network: a shared serial network for controllers.</span></div>
+            <div><b>Dominant = 0</b><span>Overrides recessive on the wired bus.</span></div>
+            <div><b>Recessive = 1</b><span>Both bus lines sit near the same level.</span></div>
+            <div><b>Lower ID wins</b><span>Bitwise arbitration is non-destructive.</span></div>
+            <div><b>Classic payload</b><span>Up to 8 bytes in each Classical CAN frame.</span></div>
+            <div><b>CAN FD payload</b><span>Up to 64 bytes; optional faster data phase.</span></div>
+            <div><b>Two end terminators</b><span>Typically 120 Ω each; about 60 Ω in parallel.</span></div>
+            <div><b>Five error classes</b><span>Bit, stuff, CRC, form, and ACK.</span></div>
+            <div><b>Fault confinement</b><span>TEC and REC govern active, passive, and bus-off states.</span></div>
+            <div><b>Bus-off trigger</b><span>TEC exceeds 255; find the cause before recovery.</span></div>
+            <div><b>CAN FD use</b><span>Up to 64 bytes; faster data phase is optional.</span></div>
+            <div><b>Acceptance filters</b><span>Keep the message identifiers a node needs.</span></div>
+            <div><b>Higher layers</b><span>ISO-TP, UDS, CANopen, J1939 add services and meaning.</span></div>
+          </div>
+          <div class="callout"><span class="symbol">✦</span><div><strong>Next step:</strong> connect a CAN interface to a properly terminated network, observe a trace, identify the arbitration field and payload, then compare the signals with the network database.</div></div>
+        </section>
+
+        <section class="chapter" id="interview">
+          <div class="chapter-kicker">15 · Interview preparation</div>
+          <h2>80 professional CAN interview questions.</h2>
+          <p class="lede">A mid-level set for an automotive embedded engineer with about four years of experience. Each expandable answer is a talking-point outline—add details from your own projects, tools, decisions, and results.</p>
+          <div class="callout"><span class="symbol">✓</span><div><strong>Interview tip:</strong> for scenario questions, explain what you observed, how you isolated the cause, what evidence proved the fix, and how you prevented regression. Do not claim a project experience you did not have.</div></div>
+
+          <details class="interview-group">
+            <summary>Fundamentals &amp; architecture · Q01–Q10</summary>
+            <div class="faq interview-list">
+              <details><summary><span class="q-number">Q01</span>What is CAN, and why is it used in vehicles?</summary><p><strong>Answer:</strong> CAN is a multi-master serial data-link network for controllers. Differential signaling, message priority, error detection, and fault confinement make it useful for distributed ECU communication with modest wiring.</p></details>
+              <details><summary><span class="q-number">Q02</span>What is the difference between a CAN node and a CAN frame?</summary><p><strong>Answer:</strong> A node is an ECU or device connected to the network. A frame is one transmitted unit containing arbitration, control, optional data, checking, and closing fields.</p></details>
+              <details><summary><span class="q-number">Q03</span>Is a CAN identifier a destination address?</summary><p><strong>Answer:</strong> No. It identifies the message and its arbitration priority. Receivers use acceptance filters and network configuration to decide which messages matter to them.</p></details>
+              <details><summary><span class="q-number">Q04</span>What does multi-master mean in CAN?</summary><p><strong>Answer:</strong> There is no permanent bus master. Any eligible node can start when the bus is idle; simultaneous starts are resolved by bitwise arbitration.</p></details>
+              <details><summary><span class="q-number">Q05</span>Why is CAN arbitration called non-destructive?</summary><p><strong>Answer:</strong> Losing nodes detect that they sent recessive but observed dominant during arbitration and withdraw. The winning frame continues without a corrupted collision frame.</p></details>
+              <details><summary><span class="q-number">Q06</span>How do you choose between CAN, LIN, and automotive Ethernet?</summary><p><strong>Answer:</strong> Match the communication need, timing, bandwidth, cost, topology, and ECU support. LIN suits simple local devices, CAN suits robust control traffic, and Ethernet suits much higher data rates.</p></details>
+              <details><summary><span class="q-number">Q07</span>What does a vehicle gateway do?</summary><p><strong>Answer:</strong> It selectively routes or transforms allowed traffic between network segments and may enforce diagnostics or security policy. It does not mean every frame is broadcast to every bus.</p></details>
+              <details><summary><span class="q-number">Q08</span>Which OSI layers does CAN define?</summary><p><strong>Answer:</strong> The CAN standards principally define physical signaling and data-link behavior. Higher-layer protocols define services, diagnostics, and application meaning.</p></details>
+              <details><summary><span class="q-number">Q09</span>What is the difference between a CAN controller and transceiver?</summary><p><strong>Answer:</strong> The controller implements frame protocol and bit timing. The transceiver converts controller TX/RX logic to and from electrical bus signals.</p></details>
+              <details><summary><span class="q-number">Q10</span>What does an acceptance filter do?</summary><p><strong>Answer:</strong> It selects incoming identifiers for controller or software delivery, reducing processing load. It does not stop other nodes from seeing traffic on the physical bus.</p></details>
+            </div>
+          </details>
+
+          <details class="interview-group">
+            <summary>Physical layer &amp; wiring · Q11–Q20</summary>
+            <div class="faq interview-list">
+              <details><summary><span class="q-number">Q11</span>How are dominant and recessive bits represented?</summary><p><strong>Answer:</strong> Dominant is logical 0, with a positive differential voltage between CAN_H and CAN_L. Recessive is logical 1, with the two lines near the same voltage; exact limits depend on the transceiver/standard.</p></details>
+              <details><summary><span class="q-number">Q12</span>Why use a twisted pair?</summary><p><strong>Answer:</strong> Twisting helps external noise couple similarly into both conductors. A differential receiver rejects much of that common-mode disturbance and responds to the difference between the wires.</p></details>
+              <details><summary><span class="q-number">Q13</span>Why are two 120-ohm terminators used?</summary><p><strong>Answer:</strong> They match the cable’s characteristic impedance at the two physical ends to reduce reflections. Termination belongs at the bus ends, not at every ECU.</p></details>
+              <details><summary><span class="q-number">Q14</span>Why does an unpowered bus often measure about 60 ohms?</summary><p><strong>Answer:</strong> Two 120-ohm end resistors are in parallel: 120 × 120 ÷ (120 + 120) = 60 ohms, measured across CAN_H and CAN_L with power removed.</p></details>
+              <details><summary><span class="q-number">Q15</span>What topology is recommended for high-speed CAN?</summary><p><strong>Answer:</strong> A linear trunk with short stubs is typical. Long stubs and arbitrary stars increase reflections and complicate timing, especially at higher rates.</p></details>
+              <details><summary><span class="q-number">Q16</span>What happens if CAN_H and CAN_L are shorted?</summary><p><strong>Answer:</strong> The differential signal collapses and communication may fail. Diagnose it as a physical fault; a short does not automatically put every ECU bus off.</p></details>
+              <details><summary><span class="q-number">Q17</span>What physical faults can cause communication errors?</summary><p><strong>Answer:</strong> Open wires, CAN_H-to-CAN_L shorts, either line shorted to ground or supply, bad termination, loose connectors, failed transceivers, poor references, and EMI are common checks.</p></details>
+              <details><summary><span class="q-number">Q18</span>How are bit rate and cable length related?</summary><p><strong>Answer:</strong> Higher bit rates leave less time for signal propagation and settling, so supported cable/stub lengths generally shrink. Use the network design and transceiver timing limits, not a universal distance rule.</p></details>
+              <details><summary><span class="q-number">Q19</span>Does CAN need a ground or shield?</summary><p><strong>Answer:</strong> The data is differential, but systems may require a reference/ground and shielding according to the transceiver and vehicle design. Follow the wiring specification rather than assuming two wires are the entire harness.</p></details>
+              <details><summary><span class="q-number">Q20</span>Can a listen-only analyzer acknowledge frames?</summary><p><strong>Answer:</strong> Normally no; listen-only mode deliberately does not drive the ACK slot. On a bench, ensure an active receiver exists if a transmitting ECU expects acknowledgments.</p></details>
+            </div>
+          </details>
+
+          <details class="interview-group">
+            <summary>Frames, identifiers &amp; arbitration · Q21–Q30</summary>
+            <div class="faq interview-list">
+              <details><summary><span class="q-number">Q21</span>What are the main fields in a Classical CAN data frame?</summary><p><strong>Answer:</strong> SOF, arbitration, control, data, CRC, ACK, and EOF; intermission separates frames. Explain the purpose of each field rather than only listing names.</p></details>
+              <details><summary><span class="q-number">Q22</span>What is the difference between 11-bit and 29-bit identifiers?</summary><p><strong>Answer:</strong> Base/standard frames use 11 identifier bits; extended frames use 29. Both are used in automotive systems, and extended IDs are not exclusively for trucks.</p></details>
+              <details><summary><span class="q-number">Q23</span>What did CAN 2.0A and CAN 2.0B introduce?</summary><p><strong>Answer:</strong> 2.0A describes the 11-bit base format; 2.0B added support for the 29-bit extended format. They are Classical CAN frame formats, not different wires.</p></details>
+              <details><summary><span class="q-number">Q24</span>What does DLC mean?</summary><p><strong>Answer:</strong> Data Length Code. In Classical CAN, values 0–8 represent that many payload bytes; CAN FD uses DLC values 9–15 for 12, 16, 20, 24, 32, 48, and 64 bytes.</p></details>
+              <details><summary><span class="q-number">Q25</span>What does the ACK slot prove?</summary><p><strong>Answer:</strong> At least one receiver acknowledged a valid frame at the data-link level. It does not prove a particular ECU application processed or acted on the message.</p></details>
+              <details><summary><span class="q-number">Q26</span>What is a remote frame?</summary><p><strong>Answer:</strong> A Classical CAN frame that requests a data frame with a matching identifier; it has no payload and uses a recessive RTR bit. CAN FD does not support remote frames.</p></details>
+              <details><summary><span class="q-number">Q27</span>What is the role of the CRC?</summary><p><strong>Answer:</strong> It lets receivers detect transmission corruption by comparing the received check sequence with a locally calculated result. It is not authentication or application-level end-to-end protection.</p></details>
+              <details><summary><span class="q-number">Q28</span>Why does CAN use bit stuffing?</summary><p><strong>Answer:</strong> In the stuffed region, after five consecutive bits of one polarity, the transmitter inserts the opposite bit. It creates edges for synchronization; the receiver removes the inserted bit.</p></details>
+              <details><summary><span class="q-number">Q29</span>What are EOF and intermission?</summary><p><strong>Answer:</strong> EOF is seven recessive bits marking frame completion. Intermission is a three-bit recessive gap before another frame may start.</p></details>
+              <details><summary><span class="q-number">Q30</span>What if two nodes transmit the same identifier?</summary><p><strong>Answer:</strong> They may remain together through arbitration. If later bits differ, a bit error can occur; the network design should assign clear ownership and timing to each message.</p></details>
+            </div>
+          </details>
+
+          <details class="interview-group">
+            <summary>Bit timing &amp; CAN FD · Q31–Q40</summary>
+            <div class="faq interview-list">
+              <details><summary><span class="q-number">Q31</span>How long is one bit at 500 kbit/s?</summary><p><strong>Answer:</strong> 1 ÷ 500,000 = 2 microseconds per nominal bit. This does not include the time for an entire frame.</p></details>
+              <details><summary><span class="q-number">Q32</span>What is a time quantum?</summary><p><strong>Answer:</strong> A configured unit used to build the CAN bit time. The bit is divided into synchronization, propagation, and phase segments around a sample point.</p></details>
+              <details><summary><span class="q-number">Q33</span>What is hard synchronization versus resynchronization?</summary><p><strong>Answer:</strong> Hard synchronization aligns bit timing at the start-of-frame edge. Later edges can adjust phase within the configured synchronization-jump limit.</p></details>
+              <details><summary><span class="q-number">Q34</span>Why can CAN work without a separate clock wire?</summary><p><strong>Answer:</strong> Each node uses a configured bit rate and synchronizes timing from bus edges. Bit stuffing helps ensure transitions during long runs of identical data bits.</p></details>
+              <details><summary><span class="q-number">Q35</span>What is CAN FD, and why was it introduced?</summary><p><strong>Answer:</strong> CAN FD means Flexible Data-Rate. It carries up to 64 bytes per frame and can optionally use a faster data phase to improve throughput over Classical CAN’s 8-byte payload.</p></details>
+              <details><summary><span class="q-number">Q36</span>Explain FDF, BRS, and ESI.</summary><p><strong>Answer:</strong> FDF identifies the FD frame format, BRS requests switching to the configured faster data rate, and ESI reports the transmitter’s error state. BRS may be disabled.</p></details>
+              <details><summary><span class="q-number">Q37</span>Does every CAN FD frame use a faster data rate?</summary><p><strong>Answer:</strong> No. CAN FD can run with BRS disabled; the rate is a project configuration shared by compatible nodes.</p></details>
+              <details><summary><span class="q-number">Q38</span>How does CAN FD DLC encoding work?</summary><p><strong>Answer:</strong> DLC 0–8 means 0–8 bytes; 9–15 map to 12, 16, 20, 24, 32, 48, and 64 bytes.</p></details>
+              <details><summary><span class="q-number">Q39</span>What CRC lengths does CAN FD use?</summary><p><strong>Answer:</strong> CAN FD uses CRC-17 for payloads up to 16 bytes and CRC-21 for longer payloads, with FD-specific integrity provisions including fixed stuff bits.</p></details>
+              <details><summary><span class="q-number">Q40</span>Where would you use CAN FD instead of Classical CAN?</summary><p><strong>Answer:</strong> Where the network requires larger payloads or more throughput—such as selected control, gateway, diagnostic, or download traffic—and all nodes, transceivers, and timing configurations support FD.</p></details>
+            </div>
+          </details>
+
+          <details class="interview-group">
+            <summary>Error handling &amp; bus-off · Q41–Q50</summary>
+            <div class="faq interview-list">
+              <details><summary><span class="q-number">Q41</span>Name and explain the five Classical CAN error types.</summary><p><strong>Answer:</strong> Bit, stuff, CRC, form, and ACK errors: mismatched observed bit, invalid stuffing, failed CRC check, invalid fixed-format bit, and missing dominant acknowledgment.</p></details>
+              <details><summary><span class="q-number">Q42</span>When is sending recessive but observing dominant not a bit error?</summary><p><strong>Answer:</strong> During arbitration, it means the node lost and must withdraw. A dominant ACK is also expected in the ACK slot.</p></details>
+              <details><summary><span class="q-number">Q43</span>How would you distinguish stuff, CRC, and form errors?</summary><p><strong>Answer:</strong> A stuff error violates the bit-stuffing rule; a CRC error is a checksum mismatch; a form error violates a fixed field’s required polarity, such as a delimiter or EOF.</p></details>
+              <details><summary><span class="q-number">Q44</span>What do TEC and REC represent?</summary><p><strong>Answer:</strong> TEC tracks transmit errors and REC tracks receive errors. CAN controllers update them using protocol-defined rules, so interpret their values with controller status and the trace.</p></details>
+              <details><summary><span class="q-number">Q45</span>Explain error-active, error-passive, and bus-off thresholds.</summary><p><strong>Answer:</strong> A node is error active while TEC and REC are below 128; it becomes error passive when either reaches 128; it enters bus-off when TEC exceeds 255.</p></details>
+              <details><summary><span class="q-number">Q46</span>What exactly causes bus-off?</summary><p><strong>Answer:</strong> The transmitting error counter crossing the protocol threshold (TEC &gt; 255). A wiring short is a possible underlying cause, not a separate bus-off type.</p></details>
+              <details><summary><span class="q-number">Q47</span>What root causes would you investigate for repeated bus-off?</summary><p><strong>Answer:</strong> No ACK peer, bitrate/timing mismatch, wiring opens/shorts, termination or signal-quality faults, transceiver/power problems, noise, and incompatible FD traffic. Use evidence to rank them.</p></details>
+              <details><summary><span class="q-number">Q48</span>Can receive errors alone make a node bus-off?</summary><p><strong>Answer:</strong> Receive errors can raise REC and make the node error passive. Bus-off is tied to TEC crossing its threshold.</p></details>
+              <details><summary><span class="q-number">Q49</span>How does Classical CAN bus-off recovery work?</summary><p><strong>Answer:</strong> The controller observes 128 occurrences of 11 consecutive recessive bits, then follows its configured automatic or software-managed recovery policy. Fix the cause before recovery.</p></details>
+              <details><summary><span class="q-number">Q50</span>Estimate the minimum recovery bit time at 500 kbit/s.</summary><p><strong>Answer:</strong> 128 × 11 ÷ 500,000 = 0.002816 seconds, or 2.816 ms of qualifying bus time. Actual wall-clock recovery may be longer because of traffic and implementation policy.</p></details>
+            </div>
+          </details>
+
+          <details class="interview-group">
+            <summary>Diagnostics &amp; higher-layer protocols · Q51–Q60</summary>
+            <div class="faq interview-list">
+              <details><summary><span class="q-number">Q51</span>How do UDS, ISO-TP, and CAN fit together?</summary><p><strong>Answer:</strong> UDS defines diagnostic services; ISO-TP (ISO 15765-2) transports larger diagnostic messages over CAN; CAN carries the underlying frames.</p></details>
+              <details><summary><span class="q-number">Q52</span>What is ISO-TP flow control used for?</summary><p><strong>Answer:</strong> The receiver controls a multi-frame transfer using flow-control information, including block size and minimum separation time, so the sender paces consecutive frames appropriately.</p></details>
+              <details><summary><span class="q-number">Q53</span>How do you select diagnostic addressing?</summary><p><strong>Answer:</strong> Use the vehicle’s diagnostic/network specification for physical or functional addressing, ID format, address extension, timing, and gateway routing. Do not infer it from a generic example.</p></details>
+              <details><summary><span class="q-number">Q54</span>What are the basic ISO-TP frame roles?</summary><p><strong>Answer:</strong> Single Frame carries a short message; First Frame begins a multi-frame message; Consecutive Frames carry remaining data; Flow Control paces the transfer.</p></details>
+              <details><summary><span class="q-number">Q55</span>What is a UDS negative response?</summary><p><strong>Answer:</strong> It reports that a request was rejected or cannot currently be completed, typically including the original service ID and a negative-response code. Interpret it using the service and ECU requirements.</p></details>
+              <details><summary><span class="q-number">Q56</span>How are OBD-II and UDS different?</summary><p><strong>Answer:</strong> OBD-II/EOBD defines regulated emissions-related diagnostics and access requirements. UDS is a broader diagnostic services protocol; they are not interchangeable names.</p></details>
+              <details><summary><span class="q-number">Q57</span>What do PGN and source address mean in J1939?</summary><p><strong>Answer:</strong> J1939 uses a 29-bit identifier containing priority, a parameter-group number (PGN), and source-address information; the PGN identifies a defined group of parameters/messages.</p></details>
+              <details><summary><span class="q-number">Q58</span>What is the difference between CANopen PDO and SDO?</summary><p><strong>Answer:</strong> PDOs carry process data efficiently, often cyclically or event-driven. SDOs provide acknowledged access to object-dictionary entries for configuration or larger data exchanges.</p></details>
+              <details><summary><span class="q-number">Q59</span>How is a DTC different from a CAN error frame?</summary><p><strong>Answer:</strong> A CAN error frame is data-link error signaling. A DTC is diagnostic information stored/reported by ECU software about a detected system fault; one may occur without the other.</p></details>
+              <details><summary><span class="q-number">Q60</span>What can prevent a diagnostic request reaching an ECU?</summary><p><strong>Answer:</strong> Incorrect addressing or timing, ISO-TP flow-control issues, gateway filtering, ECU session/security state, network sleep, physical faults, or unsupported services. Check each layer and its response evidence.</p></details>
+            </div>
+          </details>
+
+          <details class="interview-group">
+            <summary>AUTOSAR &amp; embedded development · Q61–Q70</summary>
+            <div class="faq interview-list">
+              <details><summary><span class="q-number">Q61</span>Describe a typical AUTOSAR Classic CAN transmit path.</summary><p><strong>Answer:</strong> Application SWC → RTE → COM → PduR → CanIf → CAN driver/controller → transceiver → bus; exact routing depends on generated project configuration.</p></details>
+              <details><summary><span class="q-number">Q62</span>What does AUTOSAR COM do for CAN signals?</summary><p><strong>Answer:</strong> It packs configured signals into I-PDUs for transmission and unpacks received I-PDUs into signals, applying configured update/timeout behavior where specified.</p></details>
+              <details><summary><span class="q-number">Q63</span>How do PduR and CanIf differ?</summary><p><strong>Answer:</strong> PduR routes protocol data units between communication modules. CanIf provides a hardware-independent interface to CAN controller/driver objects.</p></details>
+              <details><summary><span class="q-number">Q64</span>What do CanTp and Dcm do?</summary><p><strong>Answer:</strong> CanTp transports diagnostic messages over CAN using ISO-TP. Dcm handles diagnostic communication and UDS service processing in an AUTOSAR stack.</p></details>
+              <details><summary><span class="q-number">Q65</span>When do you use a DBC versus ARXML?</summary><p><strong>Answer:</strong> A DBC commonly describes messages/signals for analysis and tools. AUTOSAR ARXML captures richer ECU/system configuration and communication artifacts; use the project-authoritative version for implementation.</p></details>
+              <details><summary><span class="q-number">Q66</span>Which parameters matter when configuring bit timing?</summary><p><strong>Answer:</strong> Controller clock, prescaler, synchronization/propagation/phase segments, sample point, synchronization jump width, nominal bitrate, and—on FD—the data-phase timing and transceiver limits.</p></details>
+              <details><summary><span class="q-number">Q67</span>How do you evaluate bus load and response time?</summary><p><strong>Answer:</strong> Use message periods, frame lengths including overhead/stuffing, bitrate, and arbitration priorities to estimate load and worst-case latency; confirm with measurement and project timing requirements.</p></details>
+              <details><summary><span class="q-number">Q68</span>How do timeout, alive counter, and E2E protection differ?</summary><p><strong>Answer:</strong> A timeout detects missing/late messages; an alive counter can reveal repetition or loss of sequence; E2E mechanisms add configured data-integrity checks. They solve different failure-detection needs.</p></details>
+              <details><summary><span class="q-number">Q69</span>What is CAN network management used for?</summary><p><strong>Answer:</strong> It coordinates communication state and sleep/wake behavior according to the stack and vehicle design. In AUTOSAR, ComM/CanSM/CanNm participate in related mode/network-management behavior.</p></details>
+              <details><summary><span class="q-number">Q70</span>How should ECU software handle bus-off?</summary><p><strong>Answer:</strong> Record controller state/counters, notify the system, apply project-defined communication and recovery policy, avoid uncontrolled restart loops, and restore communication only after the underlying condition is addressed.</p></details>
+            </div>
+          </details>
+
+          <details class="interview-group">
+            <summary>Tools, testing &amp; real-world scenarios · Q71–Q80</summary>
+            <div class="faq interview-list">
+              <details><summary><span class="q-number">Q71</span>Which tools would you use to analyze a CAN issue?</summary><p><strong>Answer:</strong> A CAN interface/analyzer (for example, CANoe/CANalyzer, PCAN, Kvaser, or Vehicle Spy), the project DBC/ARXML, and an oscilloscope/DMM for electrical faults. Tool choice depends on access and test needs.</p></details>
+              <details><summary><span class="q-number">Q72</span>How do you capture and decode a CAN frame?</summary><p><strong>Answer:</strong> Connect an authorized compatible interface, configure channel and bitrate/frame mode, capture timestamped raw frames, then load the matching database or diagnostic definition and verify decoded values against known ECU behavior.</p></details>
+              <details><summary><span class="q-number">Q73</span>An ECU reports ACK errors on a bench. What do you check?</summary><p><strong>Answer:</strong> Confirm a second active ACK-capable node is present, the analyzer is not listen-only, bit timing and frame format match, and the bus wiring/termination is correct.</p></details>
+              <details><summary><span class="q-number">Q74</span>You see frames but decoded signals look wrong. What is your approach?</summary><p><strong>Answer:</strong> Compare raw bytes with the correct database version; verify ID/frame type, DLC, start bit, length, endianness, signedness, scale, offset, multiplexing, and update cycle.</p></details>
+              <details><summary><span class="q-number">Q75</span>How would you investigate intermittent CRC or stuff errors?</summary><p><strong>Answer:</strong> Correlate timestamps and affected nodes, verify bit timing, inspect connectors/stubs/termination and power/reference, and use a scope to examine the differential waveform under the failing condition.</p></details>
+              <details><summary><span class="q-number">Q76</span>One ECU goes bus off while other nodes keep working. What next?</summary><p><strong>Answer:</strong> Capture that ECU’s TEC/REC and status before reset, identify its transmitted frames and error type, compare its timing/transceiver/configuration, then isolate wiring or node-specific issues methodically.</p></details>
+              <details><summary><span class="q-number">Q77</span>The bus measures 60 ohms but communication still fails. Why?</summary><p><strong>Answer:</strong> The resistance only suggests two 120-ohm terminators are present. It does not prove correct bitrate, polarity, topology, transceiver health, power, timing, or signal quality.</p></details>
+              <details><summary><span class="q-number">Q78</span>What would you include in a CAN HIL test plan?</summary><p><strong>Answer:</strong> Normal periodic traffic, boundary signal values, invalid/missing/delayed messages, timeout and E2E reactions, arbitration load, diagnostics, sleep/wake, bus-off notification/recovery, and traceable pass criteria.</p></details>
+              <details><summary><span class="q-number">Q79</span>How do you make a CAN issue reproducible for another engineer?</summary><p><strong>Answer:</strong> Record hardware/software versions, network database, channel settings, bitrate, wiring/termination, ECU state, stimulus, timestamps, logs, and exact reproduction steps; preserve raw captures before decoding.</p></details>
+              <details><summary><span class="q-number">Q80</span>Describe a difficult CAN issue you solved.</summary><p><strong>Answer:</strong> Use a truthful STAR response: situation and impact; task you owned; evidence-driven actions (trace, counters, scope, configuration); root cause; verified fix; and regression/prevention. Replace this outline with a real project example.</p></details>
+            </div>
+          </details>
+        </section>
+      </div>
+    </div>
+  </main>
+  <footer>CAN Bus Field Guide · A practical, visual learning companion</footer>
+  <script>
+    const navToggle = document.getElementById("nav-toggle");
+    const topLinks = document.getElementById("top-links");
+    navToggle.addEventListener("click", () => {
+      const open = topLinks.classList.toggle("open");
+      navToggle.setAttribute("aria-expanded", String(open));
+    });
+    const sidebar = document.querySelector(".sidebar");
+    const contentsToggle = document.getElementById("contents-toggle");
+    const closeContents = () => {
+      sidebar.classList.remove("open");
+      contentsToggle.setAttribute("aria-expanded", "false");
+      contentsToggle.textContent = "Topics ☰";
+    };
+    contentsToggle.addEventListener("click", () => {
+      const open = sidebar.classList.toggle("open");
+      contentsToggle.setAttribute("aria-expanded", String(open));
+      contentsToggle.textContent = open ? "Close topics ×" : "Topics ☰";
+    });
+    document.addEventListener("keydown", (event) => {
+      if (event.key === "Escape") closeContents();
+    });
+
+    const chapters = [...document.querySelectorAll(".chapter")];
+    const sideLinks = [...document.querySelectorAll("#chapter-nav a")];
+    const guideContent = document.getElementById("guide-content");
+    const progressLabel = document.getElementById("progress-label");
+    const topicPosition = document.getElementById("topic-position");
+    const topicTitle = document.getElementById("topic-title");
+    const previousTopic = document.getElementById("previous-topic");
+    const nextTopic = document.getElementById("next-topic");
+    const search = document.getElementById("section-search");
+    const topicSearchEmpty = document.getElementById("topic-search-empty");
+    let activeChapterId = chapters[0].id;
+
+    const filterTopics = () => {
+      const query = search.value.trim().toLocaleLowerCase();
+      let matchCount = 0;
+      sideLinks.forEach((link) => {
+        const chapter = chapters.find((item) => item.id === link.hash.slice(1));
+        const matches = !query || chapter.textContent.toLocaleLowerCase().includes(query);
+        link.hidden = !matches;
+        if (matches) matchCount++;
+      });
+      topicSearchEmpty.hidden = !query || matchCount > 0;
+    };
+
+    const updateActiveTopic = (chapter) => {
+      activeChapterId = chapter.id;
+      chapters.forEach((item) => item.classList.toggle("is-active", item === chapter));
+      sideLinks.forEach((link) => link.classList.toggle("active", link.hash === `#${chapter.id}`));
+      const index = chapters.indexOf(chapter);
+      topicPosition.textContent = `Topic ${index + 1} of ${chapters.length}`;
+      topicTitle.textContent = chapter.querySelector("h2").textContent;
+      progressLabel.textContent = `${Math.round((index + 1) / chapters.length * 100)}% explored`;
+      previousTopic.disabled = index === 0;
+      nextTopic.disabled = index === chapters.length - 1;
+    };
+
+    const selectTopic = (chapter, { scroll = true, updateHash = false } = {}) => {
+      search.value = "";
+      filterTopics();
+      chapters.forEach((item) => { item.hidden = false; });
+      guideContent.classList.add("focus-mode");
+      updateActiveTopic(chapter);
+      if (updateHash && location.hash !== `#${chapter.id}`) location.hash = chapter.id;
+      if (scroll) chapter.scrollIntoView({ behavior: "smooth", block: "start" });
+    };
+
+    const navigateToLink = (event) => {
+      const link = event.target.closest("a[href^='#']");
+      if (!link) return false;
+      const chapter = chapters.find((item) => item.id === link.hash.slice(1));
+      if (!chapter) return false;
+      event.preventDefault();
+      selectTopic(chapter, { updateHash: true });
+      return true;
+    };
+
+    document.getElementById("chapter-nav").addEventListener("click", (event) => {
+      if (navigateToLink(event)) closeContents();
+    });
+    topLinks.addEventListener("click", (event) => {
+      if (navigateToLink(event)) {
+        topLinks.classList.remove("open");
+        navToggle.setAttribute("aria-expanded", "false");
+      }
+    });
+    previousTopic.addEventListener("click", () => {
+      const index = chapters.findIndex((chapter) => chapter.id === activeChapterId);
+      if (index > 0) selectTopic(chapters[index - 1], { updateHash: true });
+    });
+    nextTopic.addEventListener("click", () => {
+      const index = chapters.findIndex((chapter) => chapter.id === activeChapterId);
+      if (index < chapters.length - 1) selectTopic(chapters[index + 1], { updateHash: true });
+    });
+
+    const initialChapter = chapters.find((chapter) => chapter.id === location.hash.slice(1)) || chapters[0];
+    guideContent.classList.add("focus-mode");
+    selectTopic(initialChapter, { scroll: Boolean(location.hash) });
+    window.addEventListener("hashchange", () => {
+      const chapter = chapters.find((item) => item.id === location.hash.slice(1));
+      if (chapter) selectTopic(chapter, { scroll: false });
+    });
+
+    search.addEventListener("input", filterTopics);
+    filterTopics();
+  </script>
+</body>
+</html>
